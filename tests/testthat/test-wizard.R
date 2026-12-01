@@ -143,3 +143,21 @@ test_that("poverty topics expose a submenu and generate subtopic code", {
   expect_match(script, "families <- poverty_families\\$families")
   expect_true(length(parse(text = script)) > 0)
 })
+
+test_that("create_acs_script defaults output_dir to tempdir() when NULL", {
+  out_path <- create_acs_script(
+    topic = "earnings",
+    year = 2024,
+    survey = "acs5",
+    geography = "state",
+    state = "MA",
+    filename = "test_tempdir_default.R"
+  )
+  on.exit(unlink(out_path), add = TRUE)
+
+  expect_true(file.exists(out_path))
+  expect_equal(
+    normalizePath(dirname(out_path), winslash = "/"),
+    normalizePath(tempdir(), winslash = "/")
+  )
+})

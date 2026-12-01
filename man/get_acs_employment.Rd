@@ -34,8 +34,10 @@ participation, employment-population, and unemployment measures are kept in
 a common long structure.
 }
 \examples{
-\dontrun{
-employment <- get_acs_employment(2024, "acs5", "county", state = "MA")
-employment$employment
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  employment <- get_acs_employment(2024, "acs5", "county", state = "MA")
+  employment$employment
+}
 }
 }

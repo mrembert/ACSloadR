@@ -35,11 +35,13 @@ occupation counts (B24010 / C24010), full-time counts (B24020 / C24020),
 and median earnings (B24011, B24012, B24021, B24022).
 }
 \examples{
-\dontrun{
-occ_detail <- get_acs_occupation_detailed(2024, "acs5", "state", state = "MA")
-occ_detail$occupation
-occ_detail$occupation_full_time
-occ_detail$earnings
-occ_detail$earnings_full_time
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  occ_detail <- get_acs_occupation_detailed(2024, "acs5", "state", state = "MA")
+  occ_detail$occupation
+  occ_detail$occupation_full_time
+  occ_detail$earnings
+  occ_detail$earnings_full_time
+}
 }
 }

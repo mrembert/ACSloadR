@@ -32,3 +32,11 @@ An `acs_lmi_bundle` containing an `earnings` tibble.
 Downloads and parses detailed table B20004. Values are published inflation-
 adjusted median earnings; this function does not calculate earnings gaps.
 }
+\examples{
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  earnings <- get_acs_earnings(2024, "acs5", "state", state = "MA")
+  earnings$earnings
+}
+}
+}

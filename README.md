@@ -180,4 +180,4 @@ the suggested `DT` and `collapsibleTree` packages before launching it.
 
 ## Package Architecture & Development
 
-For developer documentation, codebase architecture, and guidance on how modifying ACS tables impacts the interactive wizard, see [`ARCHITECTURE.md`](file:///Users/mremb/projects/ACSloadR/ARCHITECTURE.md).
+For developer documentation, codebase architecture, and guidance on how modifying ACS tables impacts the interactive wizard, see [`ARCHITECTURE.md`](https://github.com/schmidtDETR/ACSloadR/blob/master/ARCHITECTURE.md).

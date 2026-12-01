@@ -19,8 +19,10 @@ Retrieves variables for a specific year and census dataset, then cleans
 and expands the `label` column into hierarchical columns for easier filtering and analysis.
 }
 \examples{
-\dontrun{
-# Fetch and parse variables for the 2021 ACS 5-year dataset
-parsed_vars <- parsed_variables(year = 2021, dataset = "acs5")
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  # Fetch and parse variables for the 2021 ACS 5-year dataset
+  parsed_vars <- parsed_variables(year = 2021, dataset = "acs5")
+}
 }
 }

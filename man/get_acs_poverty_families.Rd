@@ -32,3 +32,11 @@ An acs_lmi_bundle containing the family poverty tables in the
 \description{
 Get family poverty tables
 }
+\examples{
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  pov_fam <- get_acs_poverty_families(2024, "acs5", "state", state = "MA")
+  pov_fam$families
+}
+}
+}

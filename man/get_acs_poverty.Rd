@@ -36,10 +36,12 @@ poverty, household/housing poverty, and income-to-poverty ratios. Each
 subtopic retains the source table in its table column.
 }
 \examples{
-\dontrun{
-poverty <- get_acs_poverty(2024, "acs5", "state", state = "MA")
-poverty$individual
-poverty$families
-poverty$ratios
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  poverty <- get_acs_poverty(2024, "acs5", "state", state = "MA")
+  poverty$individual
+  poverty$families
+  poverty$ratios
+}
 }
 }

@@ -36,9 +36,11 @@ tenure (B07013), region-to-region movers (B07101), Metro MSA (B07201/C07201), Mi
 and State/County/Place level (B07204/C07204).
 }
 \examples{
-\dontrun{
-mig_curr <- get_acs_migration_current(2024, "acs5", "state", state = "MA")
-mig_curr$migration_age
-mig_curr$migration_income
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  mig_curr <- get_acs_migration_current(2024, "acs5", "state", state = "MA")
+  mig_curr$migration_age
+  mig_curr$migration_income
+}
 }
 }

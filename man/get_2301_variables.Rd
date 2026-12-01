@@ -24,7 +24,9 @@ are correctly assigned, and creates hierarchical mapping for both
 Master (population root) and Parent (immediate ancestor) variables.
 }
 \examples{
-\dontrun{
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
   vars_2023 <- get_2301_variables(2023, 1, verbose = TRUE)
+}
 }
 }

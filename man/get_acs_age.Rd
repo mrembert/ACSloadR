@@ -35,9 +35,11 @@ ethnicity companion tables. The two structures are returned as separate
 bundle components because their age bands differ.
 }
 \examples{
-\dontrun{
-age <- get_acs_age(2024, "acs5", "state", state = "MA")
-age$total_population
-age$race_ethnicity
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  age <- get_acs_age(2024, "acs5", "state", state = "MA")
+  age$total_population
+  age$race_ethnicity
+}
 }
 }

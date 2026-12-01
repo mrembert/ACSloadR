@@ -12,9 +12,11 @@
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' # Fetch and parse variables for the 2021 ACS 5-year dataset
-#' parsed_vars <- parsed_variables(year = 2021, dataset = "acs5")
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   # Fetch and parse variables for the 2021 ACS 5-year dataset
+#'   parsed_vars <- parsed_variables(year = 2021, dataset = "acs5")
+#' }
 #' }
 parsed_variables <- function(year, dataset) {
   out <- tidycensus::load_variables(year = year, dataset = dataset) |>

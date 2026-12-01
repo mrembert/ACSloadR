@@ -37,12 +37,14 @@ attainment by employment status (B23006), and poverty by disability by
 employment status (B23024).
 }
 \examples{
-\dontrun{
-emp_detail <- get_acs_employment_detail(2024, "acs5", "county", state = "MA")
-emp_detail$status
-emp_detail$age_sex
-emp_detail$race_ethnicity
-emp_detail$education
-emp_detail$poverty_disability
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  emp_detail <- get_acs_employment_detail(2024, "acs5", "county", state = "MA")
+  emp_detail$status
+  emp_detail$age_sex
+  emp_detail$race_ethnicity
+  emp_detail$education
+  emp_detail$poverty_disability
+}
 }
 }

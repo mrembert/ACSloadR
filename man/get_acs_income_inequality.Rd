@@ -36,9 +36,11 @@ Quintile upper limits (B19080), Quintile mean income (B19081), Quintile aggregat
 Per Capita Income (B19301, B19301A-I), and Aggregate Total Income (B19313, B19313A-I).
 }
 \examples{
-\dontrun{
-ineq <- get_acs_income_inequality(2024, "acs5", "state", state = "MA")
-ineq$gini_index
-ineq$quintile_shares
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  ineq <- get_acs_income_inequality(2024, "acs5", "state", state = "MA")
+  ineq$gini_index
+  ineq$quintile_shares
+}
 }
 }

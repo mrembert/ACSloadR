@@ -37,3 +37,12 @@ because their occupation hierarchies differ. Race/ethnicity occupation totals
 are derived by summing the published male and female estimates; derived rows
 retain both source variable IDs and approximate the MOE for a sum.
 }
+\examples{
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  occ <- get_acs_occupation(2024, "acs5", "state", state = "MA")
+  occ$occupation
+  occ$race_ethnicity
+}
+}
+}

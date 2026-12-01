@@ -11,10 +11,12 @@
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' age <- get_acs_age(2024, "acs5", "state", state = "MA")
-#' age$total_population
-#' age$race_ethnicity
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   age <- get_acs_age(2024, "acs5", "state", state = "MA")
+#'   age$total_population
+#'   age$race_ethnicity
+#' }
 #' }
 get_acs_age <- function(year, survey = c("acs5", "acs1"), geography, ...,
                         cache_table = TRUE) {
@@ -56,9 +58,11 @@ get_acs_age <- function(year, survey = c("acs5", "acs1"), geography, ...,
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' employment <- get_acs_employment(2024, "acs5", "county", state = "MA")
-#' employment$employment
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   employment <- get_acs_employment(2024, "acs5", "county", state = "MA")
+#'   employment$employment
+#' }
 #' }
 get_acs_employment <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                cache_table = TRUE) {
@@ -83,13 +87,15 @@ get_acs_employment <- function(year, survey = c("acs5", "acs1"), geography, ...,
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' emp_detail <- get_acs_employment_detail(2024, "acs5", "county", state = "MA")
-#' emp_detail$status
-#' emp_detail$age_sex
-#' emp_detail$race_ethnicity
-#' emp_detail$education
-#' emp_detail$poverty_disability
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   emp_detail <- get_acs_employment_detail(2024, "acs5", "county", state = "MA")
+#'   emp_detail$status
+#'   emp_detail$age_sex
+#'   emp_detail$race_ethnicity
+#'   emp_detail$education
+#'   emp_detail$poverty_disability
+#' }
 #' }
 get_acs_employment_detail <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                       cache_table = TRUE) {
@@ -146,11 +152,13 @@ get_acs_employment_detail <- function(year, survey = c("acs5", "acs1"), geograph
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' work <- get_acs_work_experience(2024, "acs5", "state", state = "MA")
-#' work$hours_weeks
-#' work$full_time_by_age
-#' work$hours_summary
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   work <- get_acs_work_experience(2024, "acs5", "state", state = "MA")
+#'   work$hours_weeks
+#'   work$full_time_by_age
+#'   work$hours_summary
+#' }
 #' }
 get_acs_work_experience <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                     cache_table = TRUE) {
@@ -195,12 +203,14 @@ get_acs_work_experience <- function(year, survey = c("acs5", "acs1"), geography,
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' family <- get_acs_family_employment(2024, "acs5", "state", state = "MA")
-#' family$children_parent_status
-#' family$females_with_children
-#' family$family_type_status
-#' family$family_workers
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   family <- get_acs_family_employment(2024, "acs5", "state", state = "MA")
+#'   family$children_parent_status
+#'   family$females_with_children
+#'   family$family_type_status
+#'   family$family_workers
+#' }
 #' }
 get_acs_family_employment <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                       cache_table = TRUE) {
@@ -252,6 +262,15 @@ get_acs_family_employment <- function(year, survey = c("acs5", "acs1"), geograph
 #' @return An `acs_lmi_bundle` containing `occupation` and `race_ethnicity`
 #'   tibbles.
 #' @export
+#'
+#' @examples
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   occ <- get_acs_occupation(2024, "acs5", "state", state = "MA")
+#'   occ$occupation
+#'   occ$race_ethnicity
+#' }
+#' }
 get_acs_occupation <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                cache_table = TRUE) {
   survey <- match.arg(survey)
@@ -288,12 +307,14 @@ get_acs_occupation <- function(year, survey = c("acs5", "acs1"), geography, ...,
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' occ_detail <- get_acs_occupation_detailed(2024, "acs5", "state", state = "MA")
-#' occ_detail$occupation
-#' occ_detail$occupation_full_time
-#' occ_detail$earnings
-#' occ_detail$earnings_full_time
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   occ_detail <- get_acs_occupation_detailed(2024, "acs5", "state", state = "MA")
+#'   occ_detail$occupation
+#'   occ_detail$occupation_full_time
+#'   occ_detail$earnings
+#'   occ_detail$earnings_full_time
+#' }
 #' }
 get_acs_occupation_detailed <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                         cache_table = TRUE) {
@@ -347,10 +368,12 @@ get_acs_occupation_detailed <- function(year, survey = c("acs5", "acs1"), geogra
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' ind <- get_acs_industry(2024, "acs5", "state", state = "MA")
-#' ind$industry
-#' ind$industry_collapsed
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   ind <- get_acs_industry(2024, "acs5", "state", state = "MA")
+#'   ind$industry
+#'   ind$industry_collapsed
+#' }
 #' }
 get_acs_industry <- function(year, survey = c("acs5", "acs1"), geography, ...,
                              cache_table = TRUE) {
@@ -413,10 +436,12 @@ get_acs_industry <- function(year, survey = c("acs5", "acs1"), geography, ...,
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' cow <- get_acs_class_of_worker(2024, "acs5", "state", state = "MA")
-#' cow$class_of_worker
-#' cow$class_of_worker_collapsed
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   cow <- get_acs_class_of_worker(2024, "acs5", "state", state = "MA")
+#'   cow$class_of_worker
+#'   cow$class_of_worker_collapsed
+#' }
 #' }
 get_acs_class_of_worker <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                     cache_table = TRUE) {
@@ -472,10 +497,12 @@ get_acs_class_of_worker <- function(year, survey = c("acs5", "acs1"), geography,
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' national <- get_acs_national_detailed(2024, "acs5", "us")
-#' national$detailed_occupation
-#' national$detailed_industry
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   national <- get_acs_national_detailed(2024, "acs5", "us")
+#'   national$detailed_occupation
+#'   national$detailed_industry
+#' }
 #' }
 get_acs_national_detailed <- function(year, survey = c("acs5", "acs1"), geography = "us", ...,
                                       cache_table = TRUE) {
@@ -503,6 +530,14 @@ get_acs_national_detailed <- function(year, survey = c("acs5", "acs1"), geograph
 #' @inheritParams get_acs_employment
 #' @return An `acs_lmi_bundle` containing an `earnings` tibble.
 #' @export
+#'
+#' @examples
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   earnings <- get_acs_earnings(2024, "acs5", "state", state = "MA")
+#'   earnings$earnings
+#' }
+#' }
 get_acs_earnings <- function(year, survey = c("acs5", "acs1"), geography, ...,
                              cache_table = TRUE) {
   survey <- match.arg(survey)
@@ -520,6 +555,14 @@ get_acs_earnings <- function(year, survey = c("acs5", "acs1"), geography, ...,
 #' @inheritParams get_acs_employment
 #' @return An `acs_lmi_bundle` containing a `commuting` tibble.
 #' @export
+#'
+#' @examples
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   commuting <- get_acs_commuting(2024, "acs5", "state", state = "MA")
+#'   commuting$commuting
+#' }
+#' }
 get_acs_commuting <- function(year, survey = c("acs5", "acs1"), geography, ...,
                               cache_table = TRUE) {
   survey <- match.arg(survey)
@@ -541,10 +584,12 @@ get_acs_commuting <- function(year, survey = c("acs5", "acs1"), geography, ...,
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' hh_inc <- get_acs_household_income(2024, "acs5", "state", state = "MA")
-#' hh_inc$income_brackets
-#' hh_inc$median_income
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   hh_inc <- get_acs_household_income(2024, "acs5", "state", state = "MA")
+#'   hh_inc$income_brackets
+#'   hh_inc$median_income
+#' }
 #' }
 get_acs_household_income <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                      cache_table = TRUE) {
@@ -584,10 +629,12 @@ get_acs_household_income <- function(year, survey = c("acs5", "acs1"), geography
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' fam_inc <- get_acs_family_income(2024, "acs5", "state", state = "MA")
-#' fam_inc$family_brackets
-#' fam_inc$family_medians
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   fam_inc <- get_acs_family_income(2024, "acs5", "state", state = "MA")
+#'   fam_inc$family_brackets
+#'   fam_inc$family_medians
+#' }
 #' }
 get_acs_family_income <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                   cache_table = TRUE) {
@@ -632,10 +679,12 @@ get_acs_family_income <- function(year, survey = c("acs5", "acs1"), geography, .
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' inc_types <- get_acs_income_types(2024, "acs5", "state", state = "MA")
-#' inc_types$household_counts
-#' inc_types$aggregate_dollars
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   inc_types <- get_acs_income_types(2024, "acs5", "state", state = "MA")
+#'   inc_types$household_counts
+#'   inc_types$aggregate_dollars
+#' }
 #' }
 get_acs_income_types <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                  cache_table = TRUE) {
@@ -665,10 +714,12 @@ get_acs_income_types <- function(year, survey = c("acs5", "acs1"), geography, ..
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' ineq <- get_acs_income_inequality(2024, "acs5", "state", state = "MA")
-#' ineq$gini_index
-#' ineq$quintile_shares
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   ineq <- get_acs_income_inequality(2024, "acs5", "state", state = "MA")
+#'   ineq$gini_index
+#'   ineq$quintile_shares
+#' }
 #' }
 get_acs_income_inequality <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                       cache_table = TRUE) {
@@ -710,10 +761,12 @@ get_acs_income_inequality <- function(year, survey = c("acs5", "acs1"), geograph
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' ind_inc <- get_acs_individual_income(2024, "acs5", "state", state = "MA")
-#' ind_inc$earnings_brackets
-#' ind_inc$earnings_work_exp
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   ind_inc <- get_acs_individual_income(2024, "acs5", "state", state = "MA")
+#'   ind_inc$earnings_brackets
+#'   ind_inc$earnings_work_exp
+#' }
 #' }
 get_acs_individual_income <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                       cache_table = TRUE) {
@@ -762,10 +815,12 @@ get_acs_individual_income <- function(year, survey = c("acs5", "acs1"), geograph
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' enroll <- get_acs_school_enrollment(2024, "acs5", "state", state = "MA")
-#' enroll$enrollment_level
-#' enroll$enrollment_detailed
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   enroll <- get_acs_school_enrollment(2024, "acs5", "state", state = "MA")
+#'   enroll$enrollment_level
+#'   enroll$enrollment_detailed
+#' }
 #' }
 get_acs_school_enrollment <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                       cache_table = TRUE) {
@@ -812,10 +867,12 @@ get_acs_school_enrollment <- function(year, survey = c("acs5", "acs1"), geograph
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' attain <- get_acs_educational_attainment(2024, "acs5", "state", state = "MA")
-#' attain$attainment_sex
-#' attain$attainment_detailed
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   attain <- get_acs_educational_attainment(2024, "acs5", "state", state = "MA")
+#'   attain$attainment_sex
+#'   attain$attainment_detailed
+#' }
 #' }
 get_acs_educational_attainment <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                            cache_table = TRUE) {
@@ -852,10 +909,12 @@ get_acs_educational_attainment <- function(year, survey = c("acs5", "acs1"), geo
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' field <- get_acs_field_of_degree(2024, "acs5", "state", state = "MA")
-#' field$field_detailed
-#' field$earnings_by_sex
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   field <- get_acs_field_of_degree(2024, "acs5", "state", state = "MA")
+#'   field$field_detailed
+#'   field$earnings_by_sex
+#' }
 #' }
 get_acs_field_of_degree <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                     cache_table = TRUE) {
@@ -892,10 +951,12 @@ get_acs_field_of_degree <- function(year, survey = c("acs5", "acs1"), geography,
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' tt <- get_acs_commuting_travel_time(2024, "acs5", "state", state = "MA")
-#' tt$travel_time_residence
-#' tt$departure_time_residence
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   tt <- get_acs_commuting_travel_time(2024, "acs5", "state", state = "MA")
+#'   tt$travel_time_residence
+#'   tt$departure_time_residence
+#' }
 #' }
 get_acs_commuting_travel_time <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                            cache_table = TRUE) {
@@ -958,10 +1019,12 @@ get_acs_commuting_travel_time <- function(year, survey = c("acs5", "acs1"), geog
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' pow <- get_acs_place_of_work(2024, "acs5", "state", state = "MA")
-#' pow$place_of_work_county
-#' pow$workplace_worker_pop
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   pow <- get_acs_place_of_work(2024, "acs5", "state", state = "MA")
+#'   pow$place_of_work_county
+#'   pow$workplace_worker_pop
+#' }
 #' }
 get_acs_place_of_work <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                   cache_table = TRUE) {
@@ -1003,10 +1066,12 @@ get_acs_place_of_work <- function(year, survey = c("acs5", "acs1"), geography, .
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' comm_char <- get_acs_commuting_characteristics(2024, "acs5", "state", state = "MA")
-#' comm_char$commuting_earnings_residence
-#' comm_char$commuting_vehicles_residence
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   comm_char <- get_acs_commuting_characteristics(2024, "acs5", "state", state = "MA")
+#'   comm_char$commuting_earnings_residence
+#'   comm_char$commuting_vehicles_residence
+#' }
 #' }
 get_acs_commuting_characteristics <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                               cache_table = TRUE) {
@@ -1087,10 +1152,12 @@ get_acs_commuting_characteristics <- function(year, survey = c("acs5", "acs1"), 
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' mig_curr <- get_acs_migration_current(2024, "acs5", "state", state = "MA")
-#' mig_curr$migration_age
-#' mig_curr$migration_income
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   mig_curr <- get_acs_migration_current(2024, "acs5", "state", state = "MA")
+#'   mig_curr$migration_age
+#'   mig_curr$migration_income
+#' }
 #' }
 get_acs_migration_current <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                        cache_table = TRUE) {
@@ -1152,10 +1219,12 @@ get_acs_migration_current <- function(year, survey = c("acs5", "acs1"), geograph
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' mig_prior <- get_acs_migration_prior(2024, "acs5", "state", state = "MA")
-#' mig_prior$migration_age
-#' mig_prior$migration_income
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   mig_prior <- get_acs_migration_prior(2024, "acs5", "state", state = "MA")
+#'   mig_prior$migration_age
+#'   mig_prior$migration_income
+#' }
 #' }
 get_acs_migration_prior <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                      cache_table = TRUE) {
@@ -1207,11 +1276,13 @@ get_acs_migration_prior <- function(year, survey = c("acs5", "acs1"), geography,
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' poverty <- get_acs_poverty(2024, "acs5", "state", state = "MA")
-#' poverty$individual
-#' poverty$families
-#' poverty$ratios
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   poverty <- get_acs_poverty(2024, "acs5", "state", state = "MA")
+#'   poverty$individual
+#'   poverty$families
+#'   poverty$ratios
+#' }
 #' }
 get_acs_poverty <- function(year, survey = c("acs5", "acs1"), geography, ...,
                             cache_table = TRUE) {
@@ -1281,6 +1352,14 @@ run_poverty_subtopic <- function(subtopic, topic, year, survey, geography,
 #' @return An acs_lmi_bundle containing the individual poverty tables in
 #'   the individual component.
 #' @export
+#'
+#' @examples
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   pov_ind <- get_acs_poverty_individual(2024, "acs5", "state", state = "MA")
+#'   pov_ind$individual
+#' }
+#' }
 get_acs_poverty_individual <- function(year, survey = c("acs5", "acs1"), geography,
                                        ..., cache_table = TRUE) {
   survey <- match.arg(survey)
@@ -1296,6 +1375,14 @@ get_acs_poverty_individual <- function(year, survey = c("acs5", "acs1"), geograp
 #' @return An acs_lmi_bundle containing the unrelated-individual poverty
 #'   tables in the unrelated_individuals component.
 #' @export
+#'
+#' @examples
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   pov_unrel <- get_acs_poverty_unrelated_individuals(2024, "acs5", "state", state = "MA")
+#'   pov_unrel$unrelated_individuals
+#' }
+#' }
 get_acs_poverty_unrelated_individuals <- function(year, survey = c("acs5", "acs1"),
                                                   geography, ..., cache_table = TRUE) {
   survey <- match.arg(survey)
@@ -1311,6 +1398,14 @@ get_acs_poverty_unrelated_individuals <- function(year, survey = c("acs5", "acs1
 #' @return An acs_lmi_bundle containing the family poverty tables in the
 #'   families component.
 #' @export
+#'
+#' @examples
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   pov_fam <- get_acs_poverty_families(2024, "acs5", "state", state = "MA")
+#'   pov_fam$families
+#' }
+#' }
 get_acs_poverty_families <- function(year, survey = c("acs5", "acs1"), geography,
                                      ..., cache_table = TRUE) {
   survey <- match.arg(survey)
@@ -1325,6 +1420,14 @@ get_acs_poverty_families <- function(year, survey = c("acs5", "acs1"), geography
 #' @return An acs_lmi_bundle containing the household and housing-unit
 #'   poverty tables in the households component.
 #' @export
+#'
+#' @examples
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   pov_hh <- get_acs_poverty_households(2024, "acs5", "state", state = "MA")
+#'   pov_hh$households
+#' }
+#' }
 get_acs_poverty_households <- function(year, survey = c("acs5", "acs1"), geography,
                                        ..., cache_table = TRUE) {
   survey <- match.arg(survey)
@@ -1340,6 +1443,14 @@ get_acs_poverty_households <- function(year, survey = c("acs5", "acs1"), geograp
 #' @return An acs_lmi_bundle containing income-to-poverty ratio tables in
 #'   the ratios component.
 #' @export
+#'
+#' @examples
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+#'   pov_rat <- get_acs_poverty_ratios(2024, "acs5", "state", state = "MA")
+#'   pov_rat$ratios
+#' }
+#' }
 get_acs_poverty_ratios <- function(year, survey = c("acs5", "acs1"), geography,
                                    ..., cache_table = TRUE) {
   survey <- match.arg(survey)

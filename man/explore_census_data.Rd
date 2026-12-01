@@ -6,12 +6,16 @@
 \usage{
 explore_census_data()
 }
+\value{
+Called for its side effect of launching an interactive 'Shiny'
+  application; invisibly returns the result of [shiny::runApp()].
+}
 \description{
 This function launches an interactive Shiny application to explore,
 filter, and download Census ACS variables.
 }
 \examples{
-\dontrun{
-ACSloadR::explore_census_data()
+if (interactive()) {
+  explore_census_data()
 }
 }

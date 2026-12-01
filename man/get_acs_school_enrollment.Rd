@@ -36,9 +36,11 @@ detailed grade levels (B14007/C14007 & race B14007A-I), public vs private school
 youth enrollment & employment (B14005/C14005), and enrollment by poverty status (B14006).
 }
 \examples{
-\dontrun{
-enroll <- get_acs_school_enrollment(2024, "acs5", "state", state = "MA")
-enroll$enrollment_level
-enroll$enrollment_detailed
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  enroll <- get_acs_school_enrollment(2024, "acs5", "state", state = "MA")
+  enroll$enrollment_level
+  enroll$enrollment_detailed
+}
 }
 }

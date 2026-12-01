@@ -34,9 +34,11 @@ Downloads detailed tables on household receipt of specific income types
 retirement, etc.) and aggregate dollar amounts (B19061-B19070).
 }
 \examples{
-\dontrun{
-inc_types <- get_acs_income_types(2024, "acs5", "state", state = "MA")
-inc_types$household_counts
-inc_types$aggregate_dollars
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  inc_types <- get_acs_income_types(2024, "acs5", "state", state = "MA")
+  inc_types$household_counts
+  inc_types$aggregate_dollars
+}
 }
 }

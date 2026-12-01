@@ -1,4 +1,5 @@
 test_that("optional live Census checks support both surveys", {
+  skip_on_cran()
   skip_if(Sys.getenv("ACSLOADR_RUN_LIVE_TESTS") != "true")
 
   for (survey in c("acs1", "acs5")) {
@@ -12,6 +13,7 @@ test_that("optional live Census checks support both surveys", {
 })
 
 test_that("optional live occupation checks return survey-specific race tables", {
+  skip_on_cran()
   skip_if(Sys.getenv("ACSLOADR_RUN_LIVE_TESTS") != "true")
 
   expected_prefix <- c(acs1 = "B24010", acs5 = "C24010")
@@ -36,6 +38,7 @@ test_that("optional live occupation checks return survey-specific race tables", 
 })
 
 test_that("optional live checks for new topic getters return valid bundles", {
+  skip_on_cran()
   skip_if(Sys.getenv("ACSLOADR_RUN_LIVE_TESTS") != "true")
 
   detail <- get_acs_employment_detail(2024, "acs5", "state", state = "MA", cache_table = FALSE)

@@ -36,4 +36,11 @@ A character string containing the generated R script.
 Pure function to construct a well-commented, analysis-ready R script
 for downloading and extracting a specific ACSloadR topic bundle.
 }
-\keyword{internal}
+\examples{
+script <- generate_acs_script(
+  topic = "employment",
+  geography = "county",
+  state = "MA"
+)
+cat(script)
+}

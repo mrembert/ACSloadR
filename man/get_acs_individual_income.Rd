@@ -36,9 +36,11 @@ Downloads detailed individual income and earnings tables covering brackets (B200
 medians (B20002, B20017, B20018, B19326), aggregate earnings (B20003), and racial companion tables (B20005A-I, B20017A-I).
 }
 \examples{
-\dontrun{
-ind_inc <- get_acs_individual_income(2024, "acs5", "state", state = "MA")
-ind_inc$earnings_brackets
-ind_inc$earnings_work_exp
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  ind_inc <- get_acs_individual_income(2024, "acs5", "state", state = "MA")
+  ind_inc$earnings_brackets
+  ind_inc$earnings_work_exp
+}
 }
 }

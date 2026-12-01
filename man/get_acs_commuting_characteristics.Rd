@@ -36,9 +36,11 @@ industry (B08126/C08126, B08526/C08526), class of worker (B08128/C08128, B08528/
 and racial iterations (B08105A-I, B08505A-I).
 }
 \examples{
-\dontrun{
-comm_char <- get_acs_commuting_characteristics(2024, "acs5", "state", state = "MA")
-comm_char$commuting_earnings_residence
-comm_char$commuting_vehicles_residence
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  comm_char <- get_acs_commuting_characteristics(2024, "acs5", "state", state = "MA")
+  comm_char$commuting_earnings_residence
+  comm_char$commuting_vehicles_residence
+}
 }
 }

@@ -32,3 +32,11 @@ An `acs_lmi_bundle` containing a `commuting` tibble.
 Downloads and parses detailed table B08301, retaining the transportation
 hierarchy and adding shares of the table universe with propagated MOEs.
 }
+\examples{
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  commuting <- get_acs_commuting(2024, "acs5", "state", state = "MA")
+  commuting$commuting
+}
+}
+}

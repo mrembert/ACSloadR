@@ -35,9 +35,11 @@ median household income (B19013), median income by size (B19019), median income
 by age (B19049, B19037), and racial companion tables (B19001A-I, B19013A-I).
 }
 \examples{
-\dontrun{
-hh_inc <- get_acs_household_income(2024, "acs5", "state", state = "MA")
-hh_inc$income_brackets
-hh_inc$median_income
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  hh_inc <- get_acs_household_income(2024, "acs5", "state", state = "MA")
+  hh_inc$income_brackets
+  hh_inc$median_income
+}
 }
 }

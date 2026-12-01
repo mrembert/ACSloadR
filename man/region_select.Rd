@@ -6,13 +6,17 @@
 \usage{
 region_select()
 }
+\value{
+Called for its side effect of launching an interactive 'Shiny'
+  application; invisibly returns the result of [shiny::runApp()].
+}
 \description{
 This function launches an interactive Shiny application that allows users to
 select geographic regions (counties, tracts, ZCTAs, etc.) on a map and exports
 the selected regions as R code for use in data analysis.
 }
 \examples{
-\dontrun{
-run_region_select()
+if (interactive()) {
+  region_select()
 }
 }

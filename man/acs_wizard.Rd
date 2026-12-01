@@ -50,11 +50,17 @@ configuring download parameters (vintage, survey, geography), and creating
 ready-to-run R scripts saved to a temporary scratchpad or project folder.
 }
 \examples{
-\dontrun{
-# Launch interactive wizard
-acs_wizard()
-
-# Generate script directly for a known topic
-create_acs_script(topic = "employment", geography = "county", state = "MA")
+if (interactive()) {
+  acs_wizard()
 }
+
+tmp_dir <- tempfile("acs_script_")
+out <- create_acs_script(
+  topic = "employment",
+  geography = "county",
+  state = "MA",
+  output_dir = tmp_dir,
+  filename = "employment_ma.R"
+)
+unlink(tmp_dir, recursive = TRUE)
 }

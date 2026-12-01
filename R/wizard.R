@@ -12,8 +12,15 @@
 #' @param var_name Variable name for the returned bundle object. If `NULL`, uses a topic-specific default.
 #'
 #' @return A character string containing the generated R script.
-#' @keywords internal
 #' @export
+#'
+#' @examples
+#' script <- generate_acs_script(
+#'   topic = "employment",
+#'   geography = "county",
+#'   state = "MA"
+#' )
+#' cat(script)
 generate_acs_script <- function(topic,
                                 year = 2024,
                                 survey = c("acs5", "acs1"),
@@ -132,13 +139,19 @@ generate_acs_script <- function(topic,
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' # Launch interactive wizard
-#' acs_wizard()
-#'
-#' # Generate script directly for a known topic
-#' create_acs_script(topic = "employment", geography = "county", state = "MA")
+#' if (interactive()) {
+#'   acs_wizard()
 #' }
+#'
+#' tmp_dir <- tempfile("acs_script_")
+#' out <- create_acs_script(
+#'   topic = "employment",
+#'   geography = "county",
+#'   state = "MA",
+#'   output_dir = tmp_dir,
+#'   filename = "employment_ma.R"
+#' )
+#' unlink(tmp_dir, recursive = TRUE)
 acs_wizard <- function(topic = NULL,
                        year = 2024,
                        survey = c("acs5", "acs1"),
@@ -510,11 +523,11 @@ prompt_destination <- function(topic_id, year, output_dir = NULL, filename = NUL
   default_fname <- paste0("get_", topic_id, "_", year, ".R")
 
   if (!interactive() || (!is.null(output_dir) && !is.null(filename))) {
-    target_dir <- output_dir %||% "."
+    target_dir <- output_dir %||% tempdir()
     target_fname <- filename %||% default_fname
     dir.create(target_dir, recursive = TRUE, showWarnings = FALSE)
     return(list(
-      is_temp = FALSE,
+      is_temp = is.null(output_dir),
       path = file.path(target_dir, target_fname)
     ))
   }

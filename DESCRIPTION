@@ -16,40 +16,43 @@ Authors@R: c(
       role = "aut"
     )
   )
-Description: The Census Bureau's American Community Survey provides granular detail about populations throughout the United States.
-    This data is readily available, but not always formatted consistently for use in providing labor market information. This package
-    helps to bridge that gap by providing tools to streamline access and use of the ACS to generate insights into local labor markets.
+Description: Tools to streamline access and use of the U.S. Census Bureau's
+    American Community Survey (ACS) for labor market information analysis.
+    Converts hierarchical ACS tables retrieved via 'tidycensus' into
+    analysis-ready long data frames with explicit measures, units, dimensions,
+    and propagated margins of error, and includes an interactive script wizard
+    and optional 'Shiny' exploration tools.
 License: MIT + file LICENSE
 Encoding: UTF-8
-LazyData: true
 Imports:
     cli (>= 3.6.0),
     dplyr,
-    shiny,
-    tidycensus,
-    stringr,
     purrr,
     rlang,
+    stats,
+    stringr,
+    tibble (>= 3.2.1),
+    tidycensus,
     tidyr,
-    leaflet,
-    leaflet.extras,
-    tigris,
-    sf,
-    jsonlite,
-    geojsonsf,
-    bslib
+    utils
 Suggests:
+    bslib,
     clipr,
     collapsibleTree,
     DT,
+    geojsonsf,
     htmlwidgets,
+    jsonlite,
     knitr,
+    leaflet,
+    leaflet.extras,
     rmarkdown,
+    sf,
+    shiny,
     testthat (>= 3.0.0),
-    tibble (>= 3.2.1)
+    tigris
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 URL: https://github.com/schmidtDETR/ACSloadR
 BugReports: https://github.com/schmidtDETR/ACSloadR/issues
-Config/roxygen2/version: 8.1.0
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.1.1

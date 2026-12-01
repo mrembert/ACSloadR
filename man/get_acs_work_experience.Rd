@@ -35,10 +35,12 @@ Downloads detailed tables on usual hours worked per week by weeks worked
 summary metrics for hours and median age (B23018, B23020, B23013).
 }
 \examples{
-\dontrun{
-work <- get_acs_work_experience(2024, "acs5", "state", state = "MA")
-work$hours_weeks
-work$full_time_by_age
-work$hours_summary
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  work <- get_acs_work_experience(2024, "acs5", "state", state = "MA")
+  work$hours_weeks
+  work$full_time_by_age
+  work$hours_summary
+}
 }
 }

@@ -39,9 +39,11 @@ median earnings (overall and full-time), industry by occupation, and
 industry by class of worker for both detailed and collapsed variants.
 }
 \examples{
-\dontrun{
-ind <- get_acs_industry(2024, "acs5", "state", state = "MA")
-ind$industry
-ind$industry_collapsed
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  ind <- get_acs_industry(2024, "acs5", "state", state = "MA")
+  ind$industry
+  ind$industry_collapsed
+}
 }
 }

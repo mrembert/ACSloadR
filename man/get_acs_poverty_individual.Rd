@@ -32,3 +32,11 @@ An acs_lmi_bundle containing the individual poverty tables in
 \description{
 Get individual poverty tables
 }
+\examples{
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  pov_ind <- get_acs_poverty_individual(2024, "acs5", "state", state = "MA")
+  pov_ind$individual
+}
+}
+}

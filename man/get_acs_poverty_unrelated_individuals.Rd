@@ -32,3 +32,11 @@ An acs_lmi_bundle containing the unrelated-individual poverty
 \description{
 Get poverty tables for unrelated individuals
 }
+\examples{
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  pov_unrel <- get_acs_poverty_unrelated_individuals(2024, "acs5", "state", state = "MA")
+  pov_unrel$unrelated_individuals
+}
+}
+}

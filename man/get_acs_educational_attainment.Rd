@@ -35,9 +35,11 @@ covering age and sex breakdowns (B15001), sex breakdowns (B15002/C15002), detail
 24-category attainment levels (B15003/C15003), and racial companion tables (B15002A-I).
 }
 \examples{
-\dontrun{
-attain <- get_acs_educational_attainment(2024, "acs5", "state", state = "MA")
-attain$attainment_sex
-attain$attainment_detailed
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  attain <- get_acs_educational_attainment(2024, "acs5", "state", state = "MA")
+  attain$attainment_sex
+  attain$attainment_detailed
+}
 }
 }

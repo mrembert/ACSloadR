@@ -34,9 +34,11 @@ MCD level (B08009), Metro MSA level (B08016/C08016), Micro MSA level (B08017), N
 and total workplace worker population (B08604).
 }
 \examples{
-\dontrun{
-pow <- get_acs_place_of_work(2024, "acs5", "state", state = "MA")
-pow$place_of_work_county
-pow$workplace_worker_pop
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  pow <- get_acs_place_of_work(2024, "acs5", "state", state = "MA")
+  pow$place_of_work_county
+  pow$workplace_worker_pop
+}
 }
 }

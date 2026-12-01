@@ -35,9 +35,11 @@ industry (B24134-B24136) tables. Note: Census publishes these detailed
 500+ categories only for the United States as a whole (`geography = "us"`).
 }
 \examples{
-\dontrun{
-national <- get_acs_national_detailed(2024, "acs5", "us")
-national$detailed_occupation
-national$detailed_industry
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  national <- get_acs_national_detailed(2024, "acs5", "us")
+  national$detailed_occupation
+  national$detailed_industry
+}
 }
 }

@@ -35,9 +35,11 @@ marital status (B07408), education (B07409), income (B07410), median income (B07
 and tenure (B07413).
 }
 \examples{
-\dontrun{
-mig_prior <- get_acs_migration_prior(2024, "acs5", "state", state = "MA")
-mig_prior$migration_age
-mig_prior$migration_income
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  mig_prior <- get_acs_migration_prior(2024, "acs5", "state", state = "MA")
+  mig_prior$migration_age
+  mig_prior$migration_income
+}
 }
 }

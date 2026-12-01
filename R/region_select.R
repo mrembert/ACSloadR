@@ -4,13 +4,23 @@
 #' select geographic regions (counties, tracts, ZCTAs, etc.) on a map and exports
 #' the selected regions as R code for use in data analysis.
 #'
+#' @return Called for its side effect of launching an interactive 'Shiny'
+#'   application; invisibly returns the result of [shiny::runApp()].
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' run_region_select()
+#' if (interactive()) {
+#'   region_select()
 #' }
 region_select <- function() {
+  rlang::check_installed(
+    c(
+      "shiny", "bslib", "leaflet", "leaflet.extras",
+      "tigris", "sf", "jsonlite", "geojsonsf"
+    ),
+    reason = "to launch the Geographic Region Selector."
+  )
+
   # Find the directory where the app is installed
   appDir <- system.file("shiny", "region_select", package = "ACSloadR")
 

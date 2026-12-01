@@ -32,3 +32,11 @@ An acs_lmi_bundle containing the household and housing-unit
 \description{
 Get household and housing-unit poverty tables
 }
+\examples{
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  pov_hh <- get_acs_poverty_households(2024, "acs5", "state", state = "MA")
+  pov_hh$households
+}
+}
+}

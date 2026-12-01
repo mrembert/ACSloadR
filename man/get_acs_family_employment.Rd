@@ -36,11 +36,13 @@ presence of own children and family type by employment status (B23007),
 and family worker counts and work experience (B23009, B23010).
 }
 \examples{
-\dontrun{
-family <- get_acs_family_employment(2024, "acs5", "state", state = "MA")
-family$children_parent_status
-family$females_with_children
-family$family_type_status
-family$family_workers
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  family <- get_acs_family_employment(2024, "acs5", "state", state = "MA")
+  family$children_parent_status
+  family$females_with_children
+  family$family_type_status
+  family$family_workers
+}
 }
 }

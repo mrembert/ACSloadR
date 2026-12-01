@@ -32,3 +32,11 @@ An acs_lmi_bundle containing income-to-poverty ratio tables in
 \description{
 Get income-to-poverty ratio tables
 }
+\examples{
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  pov_rat <- get_acs_poverty_ratios(2024, "acs5", "state", state = "MA")
+  pov_rat$ratios
+}
+}
+}

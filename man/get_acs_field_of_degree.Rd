@@ -35,9 +35,11 @@ detailed major fields (B15010/C15010 & B15012), median earnings by field of degr
 and median earnings by field of degree and age (B15014).
 }
 \examples{
-\dontrun{
-field <- get_acs_field_of_degree(2024, "acs5", "state", state = "MA")
-field$field_detailed
-field$earnings_by_sex
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  field <- get_acs_field_of_degree(2024, "acs5", "state", state = "MA")
+  field$field_detailed
+  field$earnings_by_sex
+}
 }
 }

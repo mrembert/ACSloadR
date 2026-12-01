@@ -19,8 +19,10 @@
 #' @export
 #'
 #' @examples
-#' \dontrun{
+#' \donttest{
+#' if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
 #'   vars_2023 <- get_2301_variables(2023, 1, verbose = TRUE)
+#' }
 #' }
 get_2301_variables <- function(acs_year, acs_scope, verbose = FALSE) {
 

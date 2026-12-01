@@ -35,9 +35,11 @@ Downloads detailed family and nonfamily income tables covering brackets (B19101,
 medians (B19113, B19119, B19121, B19125, B19126, B19202, B19215), and racial companion tables.
 }
 \examples{
-\dontrun{
-fam_inc <- get_acs_family_income(2024, "acs5", "state", state = "MA")
-fam_inc$family_brackets
-fam_inc$family_medians
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  fam_inc <- get_acs_family_income(2024, "acs5", "state", state = "MA")
+  fam_inc$family_brackets
+  fam_inc$family_medians
+}
 }
 }

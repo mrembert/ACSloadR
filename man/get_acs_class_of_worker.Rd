@@ -36,9 +36,11 @@ Downloads and parses ACS detailed class of worker tables (B24080-B24092 & B24060
 and collapsed class of worker tables (C24080-C24092 & C24060).
 }
 \examples{
-\dontrun{
-cow <- get_acs_class_of_worker(2024, "acs5", "state", state = "MA")
-cow$class_of_worker
-cow$class_of_worker_collapsed
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  cow <- get_acs_class_of_worker(2024, "acs5", "state", state = "MA")
+  cow$class_of_worker
+  cow$class_of_worker_collapsed
+}
 }
 }

@@ -35,9 +35,11 @@ travel time by mode (B08134/C08134, B08534/C08534), departure time by mode (B081
 and aggregate travel times in minutes (B08013, B08131, B08135, B08136/C08136, B08536/C08536).
 }
 \examples{
-\dontrun{
-tt <- get_acs_commuting_travel_time(2024, "acs5", "state", state = "MA")
-tt$travel_time_residence
-tt$departure_time_residence
+\donttest{
+if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  tt <- get_acs_commuting_travel_time(2024, "acs5", "state", state = "MA")
+  tt$travel_time_residence
+  tt$departure_time_residence
+}
 }
 }
