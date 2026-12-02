@@ -15,21 +15,21 @@ get_acs_individual_income(
 \arguments{
 \item{year}{Numeric ACS vintage.}
 
-\item{survey}{Either `"acs5"` or `"acs1"`.}
+\item{survey}{Either \code{"acs5"} or \code{"acs1"}.}
 
-\item{geography}{A geography accepted by [tidycensus::get_acs()].}
+\item{geography}{A geography accepted by \code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}.}
 
 \item{...}{Additional geography and geometry arguments forwarded to
-[tidycensus::get_acs()]. Managed arguments such as `variables`, `table`,
-and `output` cannot be supplied here.}
+\code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}. Managed arguments such as \code{variables}, \code{table},
+and \code{output} cannot be supplied here.}
 
 \item{cache_table}{Logical; cache Census metadata and downloaded tables.}
 }
 \value{
-An `acs_lmi_bundle` containing `earnings_brackets`, `earnings_median`,
-  `earnings_aggregate`, `earnings_work_exp`, `earnings_work_exp_race`,
-  `earnings_median_work_exp`, `earnings_median_work_exp_race`, `earnings_full_time`,
-  `income_brackets`, and `income_median` tibbles.
+An \code{acs_lmi_bundle} containing \code{earnings_brackets}, \code{earnings_median},
+\code{earnings_aggregate}, \code{earnings_work_exp}, \code{earnings_work_exp_race},
+\code{earnings_median_work_exp}, \code{earnings_median_work_exp_race}, \code{earnings_full_time},
+\code{income_brackets}, and \code{income_median} tibbles.
 }
 \description{
 Downloads detailed individual income and earnings tables covering brackets (B20001, B20005, B19325),

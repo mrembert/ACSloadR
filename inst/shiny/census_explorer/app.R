@@ -18,7 +18,7 @@ ui <- fluidPage(
 
       selectInput("year", "Survey Year:",
                   choices = seq(2024, 2010, by = -1),
-                  selected = 2022),
+                  selected = 2024),
 
       selectInput("dataset", "Dataset:",
                   choices = c("ACS 1-Year Subject" = "acs1/subject",
@@ -70,10 +70,29 @@ ui <- fluidPage(
 
 # --- 3. SHINY SERVER ---
 server <- function(input, output, session) {
+  observeEvent(c(input$year, input$dataset), {
+    req(input$year, input$dataset)
+    if (identical(as.character(input$year), "2020") && grepl("^acs1", input$dataset)) {
+      showNotification(
+        "Standard 2020 1-year ACS tables were not released by the U.S. Census Bureau; consider ACS 5-year or another year.",
+        type = "warning",
+        duration = 8
+      )
+    }
+  })
 
   # Reactive block to load and parse data
   base_data <- reactive({
     req(input$year, input$dataset)
+    if (identical(as.character(input$year), "2020") && grepl("^acs1", input$dataset)) {
+      return(tibble::tibble(
+        variable = character(),
+        concept = character(),
+        table = character(),
+        year = numeric(),
+        dataset = character()
+      ))
+    }
 
     id <- showNotification(
       paste("Fetching and parsing", input$dataset, "data for", input$year, "... Please wait."),

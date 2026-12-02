@@ -161,3 +161,139 @@ test_that("create_acs_script defaults output_dir to tempdir() when NULL", {
     normalizePath(tempdir(), winslash = "/")
   )
 })
+
+test_that("every wizard catalog topic and subtopic matches its getter components and generates valid non-colliding code", {
+  catalog <- ACSloadR:::acs_topic_catalog()
+  all_specs <- list()
+  for (id in names(catalog)) {
+    item <- catalog[[id]]
+    all_specs[[id]] <- item
+    if (!is.null(item$subtopics)) {
+      for (sub in item$subtopics) {
+        all_specs[[sub$id]] <- sub
+      }
+    }
+  }
+
+  testthat::with_mocked_bindings(
+    load_acs_lmi_table = function(config, ...) {
+      table <- config$tables[[1]]
+      data.frame(
+        GEOID = "25", NAME = "Massachusetts", year = 2024L, survey = "acs5",
+        table = table, variable = paste0(table, "_001"),
+        concept = "Mock", label = "Estimate!!Total:",
+        estimate = 100, moe = 5, stringsAsFactors = FALSE
+      )
+    },
+    .package = "ACSloadR",
+    code = {
+      for (spec_id in names(all_specs)) {
+        spec <- all_specs[[spec_id]]
+        expect_false(
+          spec$default_var %in% spec$components,
+          info = paste("default_var collides with component in", spec_id)
+        )
+
+        getter_fn <- get(spec$getter, envir = asNamespace("ACSloadR"))
+        geo <- if (!is.null(spec$supported_geographies)) spec$supported_geographies[[1]] else "state"
+        bundle <- getter_fn(year = 2024, survey = "acs5", geography = geo)
+        expect_equal(
+          names(bundle),
+          spec$components,
+          info = paste("Component mismatch for", spec_id, "(", spec$getter, ")")
+        )
+
+        script <- generate_acs_script(topic = spec_id, year = 2024, survey = "acs5", geography = geo)
+        expect_true(length(parse(text = script)) > 0, info = paste("Unparseable script for", spec_id))
+        for (cmp in spec$components) {
+          expect_match(script, paste0("\\b", cmp, " <- ", spec$default_var, "\\$", cmp, "\\b"))
+        }
+      }
+    }
+  )
+})
+
+test_that("generate_acs_script prevents var_name collision, sanitizes names, and escapes quotes", {
+  expect_warning(
+    script <- generate_acs_script(
+      topic = "industry",
+      year = 2024,
+      survey = "acs5",
+      geography = "county",
+      state = "IA",
+      county = "O'Brien",
+      var_name = "industry"
+    ),
+    "matches a bundle component name"
+  )
+  expect_match(script, "industry_bundle <- get_acs_industry")
+  expect_match(script, "industry <- industry_bundle\\$industry")
+  expect_match(script, 'county = "O\'Brien"')
+  expect_true(length(parse(text = script)) > 0)
+})
+
+test_that("generate_acs_script and acs_wizard resolve subtopic IDs and enforce geography constraints", {
+  sub_script <- generate_acs_script(topic = "poverty_families", geography = "state", state = "MA")
+  expect_match(sub_script, "get_acs_poverty_families")
+
+  expect_error(
+    generate_acs_script(topic = "national_detailed", geography = "state"),
+    "only supports geography: us"
+  )
+  expect_error(
+    acs_wizard(topic = "national_detailed", geography = "state", output_dir = tempdir(), filename = "bad.R"),
+    "not supported"
+  )
+  expect_error(
+    acs_wizard(topic = "non_existent_topic", output_dir = tempdir(), filename = "bad.R"),
+    "Unknown topic"
+  )
+})
+
+test_that("acs_wizard respects overwrite = FALSE when destination exists", {
+  tmp_dir <- tempfile("wizard_ow_")
+  dir.create(tmp_dir)
+  on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+
+  out_path <- create_acs_script(
+    topic = "earnings",
+    output_dir = tmp_dir,
+    filename = "existing.R"
+  )
+  expect_true(file.exists(out_path))
+  expect_error(
+    create_acs_script(
+      topic = "earnings",
+      output_dir = tmp_dir,
+      filename = "existing.R",
+      overwrite = FALSE
+    ),
+    "already exists"
+  )
+})
+
+test_that("wizard keyword search is regex-safe and searches subtopics", {
+  catalog <- ACSloadR:::acs_topic_catalog()
+  expect_false(any(vapply(catalog, ACSloadR:::topic_matches_query, logical(1), query = "[unclosed")))
+  expect_true(ACSloadR:::topic_matches_query(catalog$poverty, "B17017"))
+  expect_true(ACSloadR:::topic_matches_query(catalog$poverty, "unrelated"))
+})
+
+test_that("all_acs_geographies has no duplicate CBSA entries and submenu includes All Poverty", {
+  all_geos <- ACSloadR:::all_acs_geographies()
+  expect_false("metropolitan statistical area/micropolitan statistical area" %in% names(all_geos))
+
+  catalog <- ACSloadR:::acs_topic_catalog()
+  testthat::with_mocked_bindings(
+    menu = function(choices, ...) {
+      expect_match(choices[[1]], "^All Poverty")
+      1L
+    },
+    .package = "utils",
+    code = {
+      selected <- ACSloadR:::prompt_subtopic_selection(catalog$poverty)
+      expect_equal(selected$getter, "get_acs_poverty")
+    }
+  )
+})
+

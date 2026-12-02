@@ -15,19 +15,19 @@ generate_acs_script(
 )
 }
 \arguments{
-\item{topic}{A topic specification list or topic identifier string (e.g., `"employment_detail"`).}
+\item{topic}{A topic specification list or topic identifier string (e.g., \code{"employment_detail"}).}
 
 \item{year}{Integer or numeric ACS vintage year (e.g., 2024).}
 
-\item{survey}{Survey type, either `"acs5"` or `"acs1"`.}
+\item{survey}{Survey type, either \code{"acs5"} or \code{"acs1"}.}
 
-\item{geography}{Geography level (e.g., `"state"`, `"county"`, `"tract"`).}
+\item{geography}{Geography level (e.g., \code{"state"}, \code{"county"}, \code{"tract"}).}
 
-\item{state}{Optional state abbreviation or FIPS (e.g., `"MA"`).}
+\item{state}{Optional state abbreviation or FIPS (e.g., \code{"MA"}).}
 
 \item{county}{Optional county name or FIPS code.}
 
-\item{var_name}{Variable name for the returned bundle object. If `NULL`, uses a topic-specific default.}
+\item{var_name}{Variable name for the returned bundle object. If \code{NULL}, uses a topic-specific default.}
 }
 \value{
 A character string containing the generated R script.

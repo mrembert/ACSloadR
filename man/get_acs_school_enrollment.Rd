@@ -15,20 +15,20 @@ get_acs_school_enrollment(
 \arguments{
 \item{year}{Numeric ACS vintage.}
 
-\item{survey}{Either `"acs5"` or `"acs1"`.}
+\item{survey}{Either \code{"acs5"} or \code{"acs1"}.}
 
-\item{geography}{A geography accepted by [tidycensus::get_acs()].}
+\item{geography}{A geography accepted by \code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}.}
 
 \item{...}{Additional geography and geometry arguments forwarded to
-[tidycensus::get_acs()]. Managed arguments such as `variables`, `table`,
-and `output` cannot be supplied here.}
+\code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}. Managed arguments such as \code{variables}, \code{table},
+and \code{output} cannot be supplied here.}
 
 \item{cache_table}{Logical; cache Census metadata and downloaded tables.}
 }
 \value{
-An `acs_lmi_bundle` containing `enrollment_level`, `enrollment_detailed`,
-  `enrollment_detailed_race`, `enrollment_type`, `enrollment_age`, `college_enrollment_age`,
-  `youth_enrollment_employment`, and `poverty_enrollment` tibbles.
+An \code{acs_lmi_bundle} containing \code{enrollment_level}, \code{enrollment_detailed},
+\code{enrollment_detailed_race}, \code{enrollment_type}, \code{enrollment_age}, \code{college_enrollment_age},
+\code{youth_enrollment_employment}, and \code{poverty_enrollment} tibbles.
 }
 \description{
 Downloads detailed school enrollment tables covering overall enrollment (B14001),

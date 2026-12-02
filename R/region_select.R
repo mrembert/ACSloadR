@@ -28,6 +28,9 @@ region_select <- function() {
     stop("Could not find the app directory. Try re-installing `ACSloadR`.", call. = FALSE)
   }
 
+  old_opts <- options("tigris_use_cache")
+  on.exit(options(old_opts), add = TRUE)
+
   # Launch the app
   shiny::runApp(appDir, display.mode = "normal")
 }

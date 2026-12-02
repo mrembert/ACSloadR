@@ -41,7 +41,6 @@ Suggests:
     collapsibleTree,
     DT,
     geojsonsf,
-    htmlwidgets,
     jsonlite,
     knitr,
     leaflet,
@@ -55,4 +54,6 @@ Config/testthat/edition: 3
 VignetteBuilder: knitr
 URL: https://github.com/schmidtDETR/ACSloadR
 BugReports: https://github.com/schmidtDETR/ACSloadR/issues
-Config/roxygen2/version: 8.1.1
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 7.3.1
+RoxygenNote: 7.3.1

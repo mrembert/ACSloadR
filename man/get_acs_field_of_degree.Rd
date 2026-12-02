@@ -15,19 +15,19 @@ get_acs_field_of_degree(
 \arguments{
 \item{year}{Numeric ACS vintage.}
 
-\item{survey}{Either `"acs5"` or `"acs1"`.}
+\item{survey}{Either \code{"acs5"} or \code{"acs1"}.}
 
-\item{geography}{A geography accepted by [tidycensus::get_acs()].}
+\item{geography}{A geography accepted by \code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}.}
 
 \item{...}{Additional geography and geometry arguments forwarded to
-[tidycensus::get_acs()]. Managed arguments such as `variables`, `table`,
-and `output` cannot be supplied here.}
+\code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}. Managed arguments such as \code{variables}, \code{table},
+and \code{output} cannot be supplied here.}
 
 \item{cache_table}{Logical; cache Census metadata and downloaded tables.}
 }
 \value{
-An `acs_lmi_bundle` containing `field_broad`, `field_detailed`,
-  `field_total_reported`, `earnings_by_sex`, and `earnings_by_age` tibbles.
+An \code{acs_lmi_bundle} containing \code{field_broad}, \code{field_detailed},
+\code{field_total_reported}, \code{earnings_by_sex}, and \code{earnings_by_age} tibbles.
 }
 \description{
 Downloads detailed Bachelor's degree major field of degree tables covering broad categories by sex and age (B15011),

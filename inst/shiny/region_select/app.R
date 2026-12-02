@@ -8,9 +8,6 @@ library(jsonlite)
 library(geojsonsf)
 library(bslib)
 
-# Cache tigris data so it doesn't redownload every time you change states
-options(tigris_use_cache = TRUE)
-
 # Define the UI
 ui <- page_sidebar(
   title = "Geographic Region Selector",
@@ -29,7 +26,7 @@ ui <- page_sidebar(
     selectInput(
       "state",
       "Select State:",
-      choices = state.abb,
+      choices = sort(c(state.abb, "DC", "PR")),
       selected = "NV"
     ),
     selectInput(
@@ -68,6 +65,9 @@ ui <- page_sidebar(
 
 # Define the Server logic
 server <- function(input, output, session) {
+  # Cache tigris data during the app session and restore prior options on stop
+  old_opts <- options(tigris_use_cache = TRUE)
+  shiny::onStop(function() options(old_opts), session = session)
 
   # Reactive value to store selected IDs
   selected_geos <- reactiveVal(character(0))

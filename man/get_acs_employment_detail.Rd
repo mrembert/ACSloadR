@@ -15,26 +15,26 @@ get_acs_employment_detail(
 \arguments{
 \item{year}{Numeric ACS vintage.}
 
-\item{survey}{Either `"acs5"` or `"acs1"`.}
+\item{survey}{Either \code{"acs5"} or \code{"acs1"}.}
 
-\item{geography}{A geography accepted by [tidycensus::get_acs()].}
+\item{geography}{A geography accepted by \code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}.}
 
 \item{...}{Additional geography and geometry arguments forwarded to
-[tidycensus::get_acs()]. Managed arguments such as `variables`, `table`,
-and `output` cannot be supplied here.}
+\code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}. Managed arguments such as \code{variables}, \code{table},
+and \code{output} cannot be supplied here.}
 
 \item{cache_table}{Logical; cache Census metadata and downloaded tables.}
 }
 \value{
-An `acs_lmi_bundle` with `status`, `age_sex`, `race_ethnicity`,
-  `education`, and `poverty_disability` tibbles.
+An \code{acs_lmi_bundle} with \code{status}, \code{age_sex}, \code{race_ethnicity},
+\code{education}, \code{poverty_disability}, and \code{seniors} tibbles.
 }
 \description{
 Downloads detailed B- and C-series employment tables, including table B23025
 (overall counts and labor force shares), age and sex breakdowns (B23001),
 race and ethnicity companion tables (B23002A-I / C23002A-I), educational
-attainment by employment status (B23006), and poverty by disability by
-employment status (B23024).
+attainment by employment status (B23006), poverty by disability by
+employment status (B23024), and senior employment status (C23004).
 }
 \examples{
 \donttest{
@@ -45,6 +45,7 @@ if (nzchar(Sys.getenv("CENSUS_API_KEY"))) {
   emp_detail$race_ethnicity
   emp_detail$education
   emp_detail$poverty_disability
+  emp_detail$seniors
 }
 }
 }

@@ -15,20 +15,20 @@ get_acs_income_inequality(
 \arguments{
 \item{year}{Numeric ACS vintage.}
 
-\item{survey}{Either `"acs5"` or `"acs1"`.}
+\item{survey}{Either \code{"acs5"} or \code{"acs1"}.}
 
-\item{geography}{A geography accepted by [tidycensus::get_acs()].}
+\item{geography}{A geography accepted by \code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}.}
 
 \item{...}{Additional geography and geometry arguments forwarded to
-[tidycensus::get_acs()]. Managed arguments such as `variables`, `table`,
-and `output` cannot be supplied here.}
+\code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}. Managed arguments such as \code{variables}, \code{table},
+and \code{output} cannot be supplied here.}
 
 \item{cache_table}{Logical; cache Census metadata and downloaded tables.}
 }
 \value{
-An `acs_lmi_bundle` containing `gini_index`, `quintile_limits`, `quintile_means`,
-  `quintile_shares`, `per_capita_income`, `per_capita_race`, `aggregate_income`, and
-  `aggregate_race` tibbles.
+An \code{acs_lmi_bundle} containing \code{gini_index}, \code{quintile_limits}, \code{quintile_means},
+\code{quintile_shares}, \code{per_capita_income}, \code{per_capita_race}, \code{aggregate_income}, and
+\code{aggregate_race} tibbles.
 }
 \description{
 Downloads income inequality and distribution metrics: Gini Index (B19083),

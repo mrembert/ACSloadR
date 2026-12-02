@@ -15,24 +15,24 @@ get_acs_national_detailed(
 \arguments{
 \item{year}{Numeric ACS vintage.}
 
-\item{survey}{Either `"acs5"` or `"acs1"`.}
+\item{survey}{Either \code{"acs5"} or \code{"acs1"}.}
 
-\item{geography}{A geography accepted by [tidycensus::get_acs()].}
+\item{geography}{A geography accepted by \code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}.}
 
 \item{...}{Additional geography and geometry arguments forwarded to
-[tidycensus::get_acs()]. Managed arguments such as `variables`, `table`,
-and `output` cannot be supplied here.}
+\code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}. Managed arguments such as \code{variables}, \code{table},
+and \code{output} cannot be supplied here.}
 
 \item{cache_table}{Logical; cache Census metadata and downloaded tables.}
 }
 \value{
-An `acs_lmi_bundle` with `detailed_occupation` and `detailed_industry`
-  tibbles.
+An \code{acs_lmi_bundle} with \code{detailed_occupation} and \code{detailed_industry}
+tibbles.
 }
 \description{
 Downloads and parses detailed occupation (B24114-B24126) and detailed
 industry (B24134-B24136) tables. Note: Census publishes these detailed
-500+ categories only for the United States as a whole (`geography = "us"`).
+500+ categories only for the United States as a whole (\code{geography = "us"}).
 }
 \examples{
 \donttest{

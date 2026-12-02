@@ -8,7 +8,7 @@ explore_census_data()
 }
 \value{
 Called for its side effect of launching an interactive 'Shiny'
-  application; invisibly returns the result of [shiny::runApp()].
+application; invisibly returns the result of \code{\link[shiny:runApp]{shiny::runApp()}}.
 }
 \description{
 This function launches an interactive Shiny application to explore,

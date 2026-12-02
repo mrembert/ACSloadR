@@ -43,7 +43,7 @@ test_that("optional live checks for new topic getters return valid bundles", {
 
   detail <- get_acs_employment_detail(2024, "acs5", "state", state = "MA", cache_table = FALSE)
   expect_s3_class(detail, "acs_lmi_bundle")
-  expect_named(detail, c("status", "age_sex", "race_ethnicity", "education", "poverty_disability"))
+  expect_named(detail, c("status", "age_sex", "race_ethnicity", "education", "poverty_disability", "seniors"))
 
   work <- get_acs_work_experience(2024, "acs5", "state", state = "MA", cache_table = FALSE)
   expect_s3_class(work, "acs_lmi_bundle")

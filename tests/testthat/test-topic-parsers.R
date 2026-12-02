@@ -611,3 +611,145 @@ test_that("poverty subtopic getters download their separate table groups", {
     .package = "ACSloadR"
   )
 })
+
+test_that("race/ethnicity companion parsers label each table A-I row independently", {
+  reg <- ACSloadR:::acs_table_registry()
+
+  # Generic parser (B01001A + B01001I)
+  age_rows <- rbind(
+    fixture_rows("B01001A"),
+    transform(fixture_rows("B01001A"), table = "B01001I", variable = sub("^B01001A", "B01001I", variable))
+  )
+  age_parsed <- ACSloadR:::parse_generic_table(age_rows, reg$age_race_ethnicity)
+  expect_setequal(unique(age_parsed$race_ethnicity), c("White alone", "Hispanic or Latino"))
+  expect_true(all(age_parsed$universe[age_parsed$table == "B01001I"] == "Hispanic or Latino population"))
+
+  # Income brackets (B19001A + B19001B)
+  hh_rows <- rbind(
+    fixture_rows("B19001A"),
+    transform(fixture_rows("B19001A"), table = "B19001B", variable = sub("^B19001A", "B19001B", variable))
+  )
+  hh_parsed <- ACSloadR:::parse_household_income_brackets_data(hh_rows, reg$household_income_race_acs1)
+  expect_setequal(unique(hh_parsed$race_ethnicity), c("White alone", "Black or African American alone"))
+  expect_true(all(hh_parsed$universe[hh_parsed$table == "B19001B"] == "Black or African American alone households"))
+
+  # Educational attainment race (B15002A + B15002D)
+  edu_rows <- rbind(
+    fixture_rows("B15002A"),
+    transform(fixture_rows("B15002A"), table = "B15002D", variable = sub("^B15002A", "B15002D", variable))
+  )
+  edu_parsed <- ACSloadR:::parse_educational_attainment_sex_data(edu_rows, reg$educational_attainment_race_acs1)
+  expect_setequal(unique(edu_parsed$race_ethnicity), c("White alone", "Asian alone"))
+
+  # Commuting race (B08105A + B08105I)
+  comm_rows <- rbind(
+    fixture_rows("B08105A"),
+    transform(fixture_rows("B08105A"), table = "B08105I", variable = sub("^B08105A", "B08105I", variable))
+  )
+  comm_parsed <- ACSloadR:::parse_commuting_race_data(comm_rows, reg$commuting_race_residence)
+  expect_setequal(unique(comm_parsed$race_ethnicity), c("White alone", "Hispanic or Latino"))
+})
+
+test_that("income, education, commuting, and migration parsers strip leading Total and avoid duplicate dimensions", {
+  reg <- ACSloadR:::acs_table_registry()
+
+  # Household income by age (B19037 + B19049)
+  hh_age <- ACSloadR:::parse_household_income_age_data(
+    rbind(fixture_rows("B19037"), fixture_rows("B19049")),
+    reg$household_income_age
+  )
+  expect_true(any(hh_age$householder_age == "Householder under 25 years" & hh_age$income_bracket == "Less than $10,000"))
+  expect_true(any(hh_age$table == "B19049" & hh_age$householder_age == "Householder under 25 years"))
+  expect_true(any(hh_age$table == "B19049" & hh_age$variable == "B19049_001" & hh_age$householder_age == "Total"))
+
+  # Family income with children (B19131)
+  fam_child <- ACSloadR:::parse_family_income_children_data(fixture_rows("B19131"), reg$family_income_children_acs1)
+  r_fc <- fam_child[fam_child$variable == "B19131_004" & fam_child$value_source == "published", ]
+  expect_equal(r_fc$family_type, "Married-couple family")
+  expect_equal(r_fc$children_presence, "With own children under 18 years")
+  expect_equal(r_fc$income_bracket, "Less than $10,000")
+
+  # Income types receipt status (B19051)
+  inc_types <- ACSloadR:::parse_income_types_counts_data(fixture_rows("B19051"), reg$income_types_counts)
+  expect_true(any(inc_types$receipt_status == "With income type"))
+
+  # Individual earnings brackets (B20001)
+  ind_earn <- ACSloadR:::parse_individual_earnings_brackets_data(fixture_rows("B20001"), reg$individual_earnings_brackets)
+  r_ie <- ind_earn[ind_earn$variable == "B20001_003" & ind_earn$value_source == "published", ]
+  expect_equal(r_ie$sex, "Male")
+  expect_equal(r_ie$earnings_bracket, "$1 to $2,499 or loss")
+
+  # School enrollment type & poverty (B14002, B14006)
+  enr_type <- ACSloadR:::parse_school_enrollment_type_data(fixture_rows("B14002"), reg$school_enrollment_type_acs1)
+  r_et <- enr_type[enr_type$variable == "B14002_004" & enr_type$value_source == "published", ]
+  expect_equal(r_et$sex, "Male")
+  expect_equal(r_et$enrollment_level, "Enrolled in nursery school, preschool")
+  expect_equal(r_et$school_type, "Public school")
+
+  enr_pov <- ACSloadR:::parse_school_enrollment_poverty_data(fixture_rows("B14006"), reg$school_enrollment_poverty)
+  expect_true(any(enr_pov$poverty_status == "Below poverty level" & enr_pov$enrollment_level == "Enrolled in school"))
+
+  # Field of degree detailed (B15010)
+  fod <- ACSloadR:::parse_field_of_degree_detailed_data(fixture_rows("B15010"), reg$field_of_degree_detailed_acs1)
+  r_fod <- fod[fod$variable == "B15010_002" & fod$value_source == "published", ]
+  expect_equal(r_fod$field_of_degree_major, "Computers, Mathematics and Statistics")
+
+  # Commuting cross-tabs: age (B08101) & poverty (B08122)
+  comm_age <- ACSloadR:::parse_commuting_cross_age_data(fixture_rows("B08101"), reg$commuting_age_residence_acs1)
+  r_ca <- comm_age[comm_age$variable == "B08101_003" & comm_age$value_source == "published", ]
+  expect_equal(r_ca$transportation_mode, "Car, truck, or van -- drove alone")
+  expect_equal(r_ca$age_group, "16 to 19 years")
+
+  b08122_cross <- data.frame(
+    GEOID = "25", NAME = "MA", year = 2024, survey = "acs5", table = "B08122",
+    variable = c("B08122_001", "B08122_002", "B08122_003"),
+    concept = "Poverty",
+    label = c(
+      "Estimate!!Total:",
+      "Estimate!!Total:!!Car, truck, or van -- drove alone:",
+      "Estimate!!Total:!!Car, truck, or van -- drove alone:!!Below 100 percent of the poverty level"
+    ),
+    estimate = c(1000, 700, 50), moe = c(20, 15, 5), stringsAsFactors = FALSE
+  )
+  comm_pov <- ACSloadR:::parse_generic_table(b08122_cross, reg$commuting_poverty_residence_acs1)
+  r_cp <- comm_pov[comm_pov$variable == "B08122_003" & comm_pov$value_source == "published", ]
+  expect_equal(r_cp$transportation_mode, "Car, truck, or van -- drove alone")
+  expect_equal(r_cp$poverty_status, "Below 100 percent of the poverty level")
+
+  # Migration age (B07001) & income (B07010) do not collide dimensions
+  b07001_real <- data.frame(
+    GEOID = "25", NAME = "MA", year = 2024, survey = "acs1", table = "B07001",
+    variable = c("B07001_001", "B07001_002", "B07001_017", "B07001_018"),
+    concept = "Mobility",
+    label = c(
+      "Estimate!!Total:",
+      "Estimate!!Total:!!1 to 4 years",
+      "Estimate!!Total:!!Same house 1 year ago:",
+      "Estimate!!Total:!!Same house 1 year ago:!!1 to 4 years"
+    ),
+    estimate = c(1000, 50, 850, 40), moe = c(20, 5, 18, 4), stringsAsFactors = FALSE
+  )
+  mig_age <- ACSloadR:::parse_acs_topic(b07001_real, reg$migration_current_age_acs1$parser, reg$migration_current_age_acs1)
+  r_m17 <- mig_age[mig_age$variable == "B07001_017" & mig_age$value_source == "published", ]
+  expect_equal(r_m17$migration_status, "Same house 1 year ago")
+  expect_equal(r_m17$age_group, "Total")
+  r_m18 <- mig_age[mig_age$variable == "B07001_018" & mig_age$value_source == "published", ]
+  expect_equal(r_m18$migration_status, "Same house 1 year ago")
+  expect_equal(r_m18$age_group, "1 to 4 years")
+
+  mig_inc <- ACSloadR:::parse_acs_topic(fixture_rows("B07010"), reg$migration_current_income$parser, reg$migration_current_income)
+  r_mi <- mig_inc[mig_inc$variable == "B07010_002" & mig_inc$value_source == "published", ]
+  expect_equal(r_mi$income_bracket, "$1 to $9,999 or loss")
+  expect_equal(r_mi$migration_status, "Total")
+
+  # Poverty family/household measure names
+  expect_equal(reg$poverty_17010$schema$measure, "families")
+  expect_equal(reg$poverty_17017$schema$measure, "households")
+})
+
+test_that("parse_acs_topic empty fallback preserves standard core columns", {
+  res <- ACSloadR:::parse_acs_topic(tibble::tibble(), "employment", ACSloadR:::acs_table_registry()$employment)
+  expect_equal(nrow(res), 0)
+  expect_true(all(c("GEOID", "NAME", "measure", "unit", "estimate", "moe", "value_source") %in% names(res)))
+})
+

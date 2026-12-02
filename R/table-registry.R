@@ -612,7 +612,8 @@ acs_table_registry <- function() {
     poverty_17006 = poverty_entry(
       "B17006", "Related children under 18 years for whom poverty status is determined",
       c(poverty_status = 2L, family_type = 3L, family_detail = 4L,
-        age_group = 5L)
+        age_group = 5L),
+      measure = "children"
     ),
     poverty_17007 = poverty_entry(
       "B17007", "Unrelated individuals 15 years and over for whom poverty status is determined",
@@ -630,7 +631,8 @@ acs_table_registry <- function() {
     poverty_17010 = poverty_entry(
       "B17010", "Families for whom poverty status is determined",
       c(poverty_status = 2L, family_type = 3L, children_presence = 4L,
-        age_group = 5L)
+        age_group = 5L),
+      measure = "families"
     ),
     poverty_17011 = poverty_entry(
       "B17011", "Families with a poverty status",
@@ -640,42 +642,50 @@ acs_table_registry <- function() {
     poverty_17012 = poverty_entry(
       "B17012", "Families for whom poverty status is determined",
       c(poverty_status = 2L, family_type = 3L, householder_type = 4L,
-        children_count = 5L)
+        children_count = 5L),
+      measure = "families"
     ),
     poverty_17013 = poverty_entry(
       "B17013", "Families for whom poverty status is determined",
       c(poverty_status = 2L, family_type = 3L, householder_type = 4L,
-        persons_in_family = 5L)
+        persons_in_family = 5L),
+      measure = "families"
     ),
     poverty_17014 = poverty_entry(
       "B17014", "Families for whom poverty status is determined",
       c(poverty_status = 2L, family_type = 3L, householder_type = 4L,
-        workers_in_family = 5L)
+        workers_in_family = 5L),
+      measure = "families"
     ),
     poverty_17015 = poverty_entry(
       "B17015", "Families for whom poverty status is determined",
       c(poverty_status = 2L, family_type = 3L, family_detail = 4L,
-        social_security_status = 5L, supplemental_assistance_status = 6L)
+        social_security_status = 5L, supplemental_assistance_status = 6L),
+      measure = "families"
     ),
     poverty_17016 = poverty_entry(
       "B17016", "Families for whom poverty status is determined",
       c(poverty_status = 2L, family_type = 3L, family_detail = 4L,
-        householder_work_experience = 5L, spouse_work_experience = 6L)
+        householder_work_experience = 5L, spouse_work_experience = 6L),
+      measure = "families"
     ),
     poverty_17017 = poverty_entry(
       "B17017", "Households for whom poverty status is determined",
       c(poverty_status = 2L, household_type = 3L, family_type = 4L,
-        householder_type = 5L, age_group = 6L)
+        householder_type = 5L, age_group = 6L),
+      measure = "households"
     ),
     poverty_17018 = poverty_entry(
       "B17018", "Families for whom poverty status is determined",
       c(poverty_status = 2L, family_type = 3L, householder_type = 4L,
-        educational_attainment = 5L)
+        educational_attainment = 5L),
+      measure = "families"
     ),
     poverty_17019 = poverty_entry(
       "B17019", "Families for whom poverty status is determined",
       c(poverty_status = 2L, family_type = 3L, householder_type = 4L,
-        housing_tenure = 5L)
+        housing_tenure = 5L),
+      measure = "families"
     ),
     poverty_17020 = poverty_entry(
       "B17020", "Population for whom poverty status is determined",
@@ -689,12 +699,14 @@ acs_table_registry <- function() {
     poverty_17022 = poverty_entry(
       "B17022", "Families for whom the ratio of income to poverty level is determined",
       c(poverty_ratio = 2L, family_type = 3L, children_presence = 4L,
-        age_group = 5L)
+        age_group = 5L),
+      measure = "families"
     ),
     poverty_17023 = poverty_entry(
       "B17023", "Families for whom poverty status is determined",
       c(poverty_status = 2L, family_type = 3L, householder_type = 4L,
-        children_presence = 5L, children_detail = 6L)
+        children_presence = 5L, children_detail = 6L),
+      measure = "families"
     ),
     poverty_17024 = poverty_entry(
       "B17024", "Population for whom the ratio of income to poverty level is determined",
@@ -706,7 +718,8 @@ acs_table_registry <- function() {
     ),
     poverty_17026 = poverty_entry(
       "B17026", "Families for whom the ratio of income to poverty level is determined",
-      c(poverty_ratio = 2L)
+      c(poverty_ratio = 2L),
+      measure = "families"
     ),
     poverty_17101 = poverty_entry(
       "B17101", "People in housing units for whom poverty status is determined",
@@ -1009,7 +1022,7 @@ acs_table_registry <- function() {
       tables = "B08122", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over for whom poverty status is determined", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "poverty_status", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "poverty_status", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "poverty_status")
       )
     ),
@@ -1017,7 +1030,7 @@ acs_table_registry <- function() {
       tables = "C08122", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over for whom poverty status is determined", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "poverty_status", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "poverty_status", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "poverty_status")
       )
     ),
@@ -1025,7 +1038,7 @@ acs_table_registry <- function() {
       tables = "B08522", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over for whom poverty status is determined in workplace geography", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "poverty_status", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "poverty_status", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "poverty_status")
       )
     ),
@@ -1033,7 +1046,7 @@ acs_table_registry <- function() {
       tables = "C08522", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over for whom poverty status is determined in workplace geography", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "poverty_status", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "poverty_status", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "poverty_status")
       )
     ),
@@ -1041,7 +1054,7 @@ acs_table_registry <- function() {
       tables = "B08124", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "occupation_group", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "occupation_group", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "occupation_group")
       )
     ),
@@ -1049,7 +1062,7 @@ acs_table_registry <- function() {
       tables = "C08124", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "occupation_group", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "occupation_group", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "occupation_group")
       )
     ),
@@ -1057,7 +1070,7 @@ acs_table_registry <- function() {
       tables = "B08524", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over in workplace geography", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "occupation_group", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "occupation_group", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "occupation_group")
       )
     ),
@@ -1065,7 +1078,7 @@ acs_table_registry <- function() {
       tables = "C08524", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over in workplace geography", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "occupation_group", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "occupation_group", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "occupation_group")
       )
     ),
@@ -1073,7 +1086,7 @@ acs_table_registry <- function() {
       tables = "B08126", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "industry_group", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "industry_group", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "industry_group")
       )
     ),
@@ -1081,7 +1094,7 @@ acs_table_registry <- function() {
       tables = "C08126", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "industry_group", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "industry_group", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "industry_group")
       )
     ),
@@ -1089,7 +1102,7 @@ acs_table_registry <- function() {
       tables = "B08526", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over in workplace geography", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "industry_group", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "industry_group", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "industry_group")
       )
     ),
@@ -1097,7 +1110,7 @@ acs_table_registry <- function() {
       tables = "C08526", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over in workplace geography", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "industry_group", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "industry_group", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "industry_group")
       )
     ),
@@ -1105,7 +1118,7 @@ acs_table_registry <- function() {
       tables = "B08128", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "class_of_worker", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "class_of_worker", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "class_of_worker")
       )
     ),
@@ -1113,7 +1126,7 @@ acs_table_registry <- function() {
       tables = "C08128", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "class_of_worker", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "class_of_worker", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "class_of_worker")
       )
     ),
@@ -1121,7 +1134,7 @@ acs_table_registry <- function() {
       tables = "B08528", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over in workplace geography", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "class_of_worker", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "class_of_worker", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "class_of_worker")
       )
     ),
@@ -1129,7 +1142,7 @@ acs_table_registry <- function() {
       tables = "C08528", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over in workplace geography", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "class_of_worker", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "class_of_worker", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "class_of_worker")
       )
     ),
@@ -1137,7 +1150,7 @@ acs_table_registry <- function() {
       tables = "B08141", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over in households", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "vehicles_available", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "vehicles_available", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "vehicles_available")
       )
     ),
@@ -1145,7 +1158,7 @@ acs_table_registry <- function() {
       tables = "C08141", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over in households", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "vehicles_available", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "vehicles_available", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "vehicles_available")
       )
     ),
@@ -1153,7 +1166,7 @@ acs_table_registry <- function() {
       tables = "B08541", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over in households in workplace geography", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "vehicles_available", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "vehicles_available", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "vehicles_available")
       )
     ),
@@ -1161,27 +1174,19 @@ acs_table_registry <- function() {
       tables = "C08541", dataset_type = "detailed", parser = "generic",
       universe = "Workers 16 years and over in households in workplace geography", shares = TRUE,
       schema = list(
-        levels = c(transportation_mode = 1L), category_col = "vehicles_available", category_start_level = 2L,
+        levels = c(transportation_mode = 2L), category_col = "vehicles_available", category_start_level = 3L,
         measure = "workers", unit = "count", key_cols = c("transportation_mode", "vehicles_available")
       )
     ),
 
     # Current Residence Migration
     migration_current_age_acs1 = list(
-      tables = "B07001", dataset_type = "detailed", parser = "generic",
-      universe = "Population 1 year and over in current residence", shares = TRUE,
-      schema = list(
-        levels = c(age_group = 2L), category_col = "migration_status", category_start_level = 2L,
-        measure = "population", unit = "count", key_cols = c("age_group", "migration_status")
-      )
+      tables = "B07001", dataset_type = "detailed", parser = "migration_age",
+      universe = "Population 1 year and over in current residence", shares = TRUE
     ),
     migration_current_age_acs5 = list(
-      tables = "C07001", dataset_type = "detailed", parser = "generic",
-      universe = "Population 1 year and over in current residence", shares = TRUE,
-      schema = list(
-        levels = c(age_group = 2L), category_col = "migration_status", category_start_level = 2L,
-        measure = "population", unit = "count", key_cols = c("age_group", "migration_status")
-      )
+      tables = "C07001", dataset_type = "detailed", parser = "migration_age",
+      universe = "Population 1 year and over in current residence", shares = TRUE
     ),
     migration_current_median_age = list(
       tables = "B07002", dataset_type = "detailed", parser = "generic",
@@ -1195,7 +1200,7 @@ acs_table_registry <- function() {
       tables = "B07003", dataset_type = "detailed", parser = "generic",
       universe = "Population 1 year and over in current residence", shares = TRUE,
       schema = list(
-        levels = c(sex = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(sex = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("sex", "migration_status")
       )
     ),
@@ -1212,7 +1217,7 @@ acs_table_registry <- function() {
       tables = "B07007", dataset_type = "detailed", parser = "generic",
       universe = "Population 1 year and over in current residence", shares = TRUE,
       schema = list(
-        levels = c(citizenship_status = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(citizenship_status = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("citizenship_status", "migration_status")
       )
     ),
@@ -1220,7 +1225,7 @@ acs_table_registry <- function() {
       tables = "B07008", dataset_type = "detailed", parser = "generic",
       universe = "Population 15 years and over in current residence", shares = TRUE,
       schema = list(
-        levels = c(marital_status = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(marital_status = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("marital_status", "migration_status")
       )
     ),
@@ -1228,7 +1233,7 @@ acs_table_registry <- function() {
       tables = "C07008", dataset_type = "detailed", parser = "generic",
       universe = "Population 15 years and over in current residence", shares = TRUE,
       schema = list(
-        levels = c(marital_status = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(marital_status = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("marital_status", "migration_status")
       )
     ),
@@ -1236,7 +1241,7 @@ acs_table_registry <- function() {
       tables = "B07009", dataset_type = "detailed", parser = "generic",
       universe = "Population 25 years and over in current residence", shares = TRUE,
       schema = list(
-        levels = c(educational_attainment = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(educational_attainment = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("educational_attainment", "migration_status")
       )
     ),
@@ -1244,7 +1249,7 @@ acs_table_registry <- function() {
       tables = "B07010", dataset_type = "detailed", parser = "generic",
       universe = "Population 15 years and over with income in current residence", shares = TRUE,
       schema = list(
-        levels = c(income_bracket = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(income_bracket = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("income_bracket", "migration_status")
       )
     ),
@@ -1260,7 +1265,7 @@ acs_table_registry <- function() {
       tables = "B07012", dataset_type = "detailed", parser = "generic",
       universe = "Population 1 year and over for whom poverty status is determined in current residence", shares = TRUE,
       schema = list(
-        levels = c(poverty_ratio = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(poverty_ratio = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("poverty_ratio", "migration_status")
       )
     ),
@@ -1268,7 +1273,7 @@ acs_table_registry <- function() {
       tables = "B07013", dataset_type = "detailed", parser = "generic",
       universe = "Population 1 year and over in housing units in current residence", shares = TRUE,
       schema = list(
-        levels = c(housing_tenure = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(housing_tenure = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("housing_tenure", "migration_status")
       )
     ),
@@ -1310,20 +1315,12 @@ acs_table_registry <- function() {
 
     # Prior Residence 1 Year Ago Migration
     migration_prior_age_acs1 = list(
-      tables = "B07401", dataset_type = "detailed", parser = "generic",
-      universe = "Population 1 year and over in residence 1 year ago", shares = TRUE,
-      schema = list(
-        levels = c(age_group = 2L), category_col = "migration_status", category_start_level = 2L,
-        measure = "population", unit = "count", key_cols = c("age_group", "migration_status")
-      )
+      tables = "B07401", dataset_type = "detailed", parser = "migration_age",
+      universe = "Population 1 year and over in residence 1 year ago", shares = TRUE
     ),
     migration_prior_age_acs5 = list(
-      tables = "C07401", dataset_type = "detailed", parser = "generic",
-      universe = "Population 1 year and over in residence 1 year ago", shares = TRUE,
-      schema = list(
-        levels = c(age_group = 2L), category_col = "migration_status", category_start_level = 2L,
-        measure = "population", unit = "count", key_cols = c("age_group", "migration_status")
-      )
+      tables = "C07401", dataset_type = "detailed", parser = "migration_age",
+      universe = "Population 1 year and over in residence 1 year ago", shares = TRUE
     ),
     migration_prior_median_age = list(
       tables = "B07402", dataset_type = "detailed", parser = "generic",
@@ -1337,7 +1334,7 @@ acs_table_registry <- function() {
       tables = "B07403", dataset_type = "detailed", parser = "generic",
       universe = "Population 1 year and over in residence 1 year ago", shares = TRUE,
       schema = list(
-        levels = c(sex = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(sex = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("sex", "migration_status")
       )
     ),
@@ -1354,7 +1351,7 @@ acs_table_registry <- function() {
       tables = "B07407", dataset_type = "detailed", parser = "generic",
       universe = "Population 1 year and over in residence 1 year ago", shares = TRUE,
       schema = list(
-        levels = c(citizenship_status = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(citizenship_status = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("citizenship_status", "migration_status")
       )
     ),
@@ -1362,7 +1359,7 @@ acs_table_registry <- function() {
       tables = "B07408", dataset_type = "detailed", parser = "generic",
       universe = "Population 15 years and over in residence 1 year ago", shares = TRUE,
       schema = list(
-        levels = c(marital_status = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(marital_status = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("marital_status", "migration_status")
       )
     ),
@@ -1370,7 +1367,7 @@ acs_table_registry <- function() {
       tables = "B07409", dataset_type = "detailed", parser = "generic",
       universe = "Population 25 years and over in residence 1 year ago", shares = TRUE,
       schema = list(
-        levels = c(educational_attainment = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(educational_attainment = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("educational_attainment", "migration_status")
       )
     ),
@@ -1378,7 +1375,7 @@ acs_table_registry <- function() {
       tables = "B07410", dataset_type = "detailed", parser = "generic",
       universe = "Population 15 years and over with income in residence 1 year ago", shares = TRUE,
       schema = list(
-        levels = c(income_bracket = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(income_bracket = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("income_bracket", "migration_status")
       )
     ),
@@ -1394,7 +1391,7 @@ acs_table_registry <- function() {
       tables = "B07412", dataset_type = "detailed", parser = "generic",
       universe = "Population 1 year and over for whom poverty status is determined in residence 1 year ago", shares = TRUE,
       schema = list(
-        levels = c(poverty_ratio = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(poverty_ratio = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("poverty_ratio", "migration_status")
       )
     ),
@@ -1402,7 +1399,7 @@ acs_table_registry <- function() {
       tables = "B07413", dataset_type = "detailed", parser = "generic",
       universe = "Population 1 year and over in housing units in residence 1 year ago", shares = TRUE,
       schema = list(
-        levels = c(housing_tenure = 2L), category_col = "migration_status", category_start_level = 2L,
+        levels = c(housing_tenure = 2L), category_col = "migration_status", category_start_level = 3L,
         measure = "population", unit = "count", key_cols = c("housing_tenure", "migration_status")
       )
     )

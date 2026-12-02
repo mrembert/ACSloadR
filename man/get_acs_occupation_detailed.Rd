@@ -15,22 +15,22 @@ get_acs_occupation_detailed(
 \arguments{
 \item{year}{Numeric ACS vintage.}
 
-\item{survey}{Either `"acs5"` or `"acs1"`.}
+\item{survey}{Either \code{"acs5"} or \code{"acs1"}.}
 
-\item{geography}{A geography accepted by [tidycensus::get_acs()].}
+\item{geography}{A geography accepted by \code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}.}
 
 \item{...}{Additional geography and geometry arguments forwarded to
-[tidycensus::get_acs()]. Managed arguments such as `variables`, `table`,
-and `output` cannot be supplied here.}
+\code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}. Managed arguments such as \code{variables}, \code{table},
+and \code{output} cannot be supplied here.}
 
 \item{cache_table}{Logical; cache Census metadata and downloaded tables.}
 }
 \value{
-An `acs_lmi_bundle` with `occupation`, `occupation_full_time`,
-  `earnings`, and `earnings_full_time` tibbles.
+An \code{acs_lmi_bundle} with \code{occupation}, \code{occupation_full_time},
+\code{earnings}, and \code{earnings_full_time} tibbles.
 }
 \description{
-Complements [get_acs_occupation()] by providing total-population detailed
+Complements \code{\link[=get_acs_occupation]{get_acs_occupation()}} by providing total-population detailed
 occupation counts (B24010 / C24010), full-time counts (B24020 / C24020),
 and median earnings (B24011, B24012, B24021, B24022).
 }

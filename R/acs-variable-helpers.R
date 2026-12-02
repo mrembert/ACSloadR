@@ -15,7 +15,7 @@
 #' @importFrom tidycensus load_variables
 #' @importFrom dplyr filter mutate if_else select group_by ungroup case_when relocate
 #' @importFrom stringr str_detect str_to_title str_replace_all str_extract
-#' @importFrom tidyr separate
+#' @importFrom tidyr separate_wider_delim
 #' @export
 #'
 #' @examples
@@ -25,30 +25,39 @@
 #' }
 #' }
 get_2301_variables <- function(acs_year, acs_scope, verbose = FALSE) {
+  if (missing(acs_year) || is.null(acs_year) || length(acs_year) != 1L ||
+      !is.numeric(acs_year) || !is.finite(acs_year) || acs_year < 2005 || acs_year %% 1 != 0) {
+    stop("`acs_year` must be a single whole number >= 2005.", call. = FALSE)
+  }
+  scope_str <- if (missing(acs_scope) || is.null(acs_scope)) character() else tolower(trimws(as.character(acs_scope)))
+  if (length(scope_str) != 1L || is.na(scope_str) || !scope_str %in% c("1", "acs1", "5", "acs5")) {
+    stop("`acs_scope` must be `1`/`\"acs1\"` or `5`/`\"acs5\"`.", call. = FALSE)
+  }
 
   # 1. Determine the correct dataset path
-  scope_val <- if (stringr::str_detect(as.character(acs_scope), "1")) "acs1" else "acs5"
+  scope_val <- if (scope_str %in% c("1", "acs1")) "acs1" else "acs5"
   dataset_path <- paste0(scope_val, "/subject")
 
   # 2. Verbose Status Message
-  if (verbose) {
+  if (isTRUE(verbose)) {
     message(paste0("--- Fetching S2301 variables for ", acs_year, " (", scope_val, ") ---"))
   }
 
   # 3. Fetch the raw variable list
-  var_raw <- tidycensus::load_variables(acs_year, dataset_path)
+  var_raw <- tidycensus::load_variables(acs_year, dataset_path, cache = TRUE)
 
   # 4. Clean and structure the variable labels
   var_processed <- var_raw |>
     dplyr::filter(stringr::str_detect(name, "S2301_")) |>
 
     # Break down the 'label' column
-    tidyr::separate(
-      col = label,
-      into = c(NA, "Data", "Demographic_Population", "Demographic_Type",
-               "Demographic_Group", "Demographic_Subgroup_1", "Demographic_Subgroup_2"),
-      sep = "!!",
-      fill = "right"
+    tidyr::separate_wider_delim(
+      cols = label,
+      delim = "!!",
+      names = c(NA, "Data", "Demographic_Population", "Demographic_Type",
+                "Demographic_Group", "Demographic_Subgroup_1", "Demographic_Subgroup_2"),
+      too_few = "align_start",
+      too_many = "drop"
     ) |>
 
     # Swap logic for "Population" string

@@ -4,19 +4,22 @@
 \alias{parsed_variables}
 \title{Load and Parse Census Variables}
 \usage{
-parsed_variables(year, dataset)
+parsed_variables(year, dataset, cache = TRUE)
 }
 \arguments{
-\item{year}{A numeric value or string specifying the vintage of the census dataset.}
+\item{year}{A numeric value specifying the vintage of the census dataset.}
 
-\item{dataset}{A string specifying the dataset to load (e.g., "acs5", "acs1").}
+\item{dataset}{A string specifying the dataset to load (e.g., \code{"acs5"}, \code{"acs1"}).}
+
+\item{cache}{Logical; whether to cache downloaded Census variable metadata
+locally. Defaults to \code{TRUE}.}
 }
 \value{
 A tibble of census variables with cleaned, level-separated labels.
 }
 \description{
 Retrieves variables for a specific year and census dataset, then cleans
-and expands the `label` column into hierarchical columns for easier filtering and analysis.
+and expands the \code{label} column into hierarchical columns for easier filtering and analysis.
 }
 \examples{
 \donttest{

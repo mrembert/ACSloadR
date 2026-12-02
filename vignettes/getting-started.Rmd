@@ -179,6 +179,22 @@ comm_char$commuting_earnings_residence
 comm_char$commuting_vehicles_residence
 ```
 
+## Poverty and National Detailed Tables
+
+```{r}
+# Combined poverty bundle or focused subtopics
+poverty <- get_acs_poverty(2024, "acs5", "state", state = "MA")
+poverty$individual
+poverty$families
+
+poverty_families <- get_acs_poverty_families(2024, "acs5", "state", state = "MA")
+
+# National 500+ category tables (US-level only)
+national <- get_acs_national_detailed(2024, "acs5", "us")
+national$detailed_occupation
+national$detailed_industry
+```
+
 ## Geographical Mobility & Migration
 
 ```{r}
@@ -192,6 +208,28 @@ mig_prior <- get_acs_migration_prior(2024, "acs5", "state", state = "MA")
 mig_prior$migration_age
 mig_prior$migration_income
 ```
+
+## Script Wizard & Interactive Tools
+
+You can launch an interactive topic explorer with `acs_wizard()` or generate a
+customized download script directly with `generate_acs_script()` and
+`create_acs_script()`:
+
+```{r, eval = TRUE}
+library(ACSloadR)
+
+script <- generate_acs_script(
+  topic = "employment",
+  year = 2024,
+  survey = "acs5",
+  geography = "county",
+  state = "MA"
+)
+cat(script)
+```
+
+Optional Shiny exploration tools are also included via `explore_census_data()`
+and `region_select()`.
 
 Every component retains `variable`, `label`, `concept`, `table`, `year`, and
 `survey`. Derived shares additionally identify their denominator variable.

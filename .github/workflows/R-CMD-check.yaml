@@ -1,8 +1,8 @@
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, cran-readiness]
   pull_request:
-    branches: [main, master]
+    branches: [main, master, cran-readiness]
 
 name: R-CMD-check
 

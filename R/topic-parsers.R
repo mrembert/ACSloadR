@@ -1,6 +1,22 @@
 parse_acs_topic <- function(data, parser, config) {
   if (is.null(data) || nrow(data) == 0) {
-    return(tibble::tibble())
+    return(tibble::tibble(
+      GEOID = character(),
+      NAME = character(),
+      year = integer(),
+      survey = character(),
+      table = character(),
+      variable = character(),
+      concept = character(),
+      universe = character(),
+      measure = character(),
+      unit = character(),
+      estimate = numeric(),
+      moe = numeric(),
+      value_source = character(),
+      denominator_variable = character(),
+      label = character()
+    ))
   }
   if (identical(parser, "generic")) {
     return(parse_generic_table(data, config))
@@ -96,7 +112,7 @@ parse_acs_topic <- function(data, parser, config) {
     field_of_degree_earnings_sex = parse_field_of_degree_earnings_sex_data(data, config),
     field_of_degree_earnings_age = parse_field_of_degree_earnings_age_data(data, config),
 
-    # Commute Parsers
+    # Commute & Migration Parsers
     travel_time_residence = parse_travel_time_data(data, config),
     travel_time_workplace = parse_travel_time_data(data, config),
     departure_time_residence = parse_departure_time_data(data, config),
@@ -117,6 +133,7 @@ parse_acs_topic <- function(data, parser, config) {
     commuting_median_age = parse_commuting_median_age_data(data, config),
     commuting_race = parse_commuting_race_data(data, config),
     commuting_cross_earnings = parse_commuting_cross_earnings_data(data, config),
+    migration_age = parse_migration_age_data(data, config),
     stop("Unknown ACS parser: ", parser, call. = FALSE)
   )
 }
@@ -131,15 +148,15 @@ parse_generic_table <- function(data, config) {
 
   # 1. Race / Ethnicity Suffix handling
   if (isTRUE(schema$race_suffix)) {
-    race <- parse_income_race_suffix(data$table[[1]])
-    data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-    if (!is.na(race) && !is.null(schema$race_universe_fmt)) {
-      data$universe <- sprintf(schema$race_universe_fmt, race)
-    } else if (!is.na(race)) {
-      data$universe <- paste0(race, " population")
-    } else {
-      data$universe <- config$universe
-    }
+    race <- parse_income_race_suffix(data$table)
+    has_race <- !is.na(race)
+    data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+    fmt <- schema$race_universe_fmt %||% "%s population"
+    data$universe <- dplyr::if_else(
+      has_race,
+      sprintf(fmt, race),
+      config$universe
+    )
   } else {
     data$universe <- config$universe
     if ("race_ethnicity" %in% (schema$key_cols %||% character())) {
@@ -1357,6 +1374,17 @@ parse_national_detailed_industry_data <- function(data, config) {
 # Household & Family Income Parsers
 # ------------------------------------------------------------------------------
 
+strip_total_token <- function(tokens, strip_median = FALSE) {
+  purrr::map(tokens, function(x) {
+    if (length(x) > 0L && (identical(x[[1]], "Total") ||
+        (strip_median && stringr::str_detect(x[[1]], "^Median ")))) {
+      x[-1]
+    } else {
+      x
+    }
+  })
+}
+
 parse_income_race_suffix <- function(table_code) {
   race_labels <- c(
     A = "White alone",
@@ -1374,11 +1402,12 @@ parse_income_race_suffix <- function(table_code) {
 }
 
 parse_household_income_brackets_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
-  race <- parse_income_race_suffix(data$table[[1]])
+  tokens <- strip_total_token(acs_label_tokens(data$label))
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
 
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " households") else config$universe
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " households"), config$universe)
   data$measure <- "households"
   data$unit <- "count"
   data$income_bracket <- deepest_token(tokens)
@@ -1392,11 +1421,11 @@ parse_household_income_brackets_data <- function(data, config) {
 }
 
 parse_household_income_median_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
-  race <- parse_income_race_suffix(data$table[[1]])
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
 
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " households") else config$universe
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " households"), config$universe)
   data$measure <- "median_income"
   data$unit <- "dollars"
   data$value_source <- "published"
@@ -1405,7 +1434,7 @@ parse_household_income_median_data <- function(data, config) {
 }
 
 parse_household_income_size_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "median_income"
   data$unit <- "dollars"
@@ -1417,7 +1446,7 @@ parse_household_income_size_data <- function(data, config) {
 }
 
 parse_household_income_age_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label), strip_median = TRUE)
   data$universe <- config$universe
   data$householder_age <- token_at(tokens, 1L)
   data$householder_age[is.na(data$householder_age)] <- "Total"
@@ -1437,11 +1466,12 @@ parse_household_income_age_data <- function(data, config) {
 }
 
 parse_family_income_brackets_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
-  race <- parse_income_race_suffix(data$table[[1]])
+  tokens <- strip_total_token(acs_label_tokens(data$label))
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
 
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " families") else config$universe
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " families"), config$universe)
   data$measure <- "families"
   data$unit <- "count"
   data$income_bracket <- deepest_token(tokens)
@@ -1455,16 +1485,17 @@ parse_family_income_brackets_data <- function(data, config) {
 }
 
 parse_family_income_median_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
-  race <- parse_income_race_suffix(data$table[[1]])
+  tokens <- strip_total_token(acs_label_tokens(data$label), strip_median = TRUE)
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
   second <- token_at(tokens, 1L)
 
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " families") else config$universe
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " families"), config$universe)
   data$measure <- "median_income"
   data$unit <- "dollars"
   data$family_characteristic <- dplyr::case_when(
-    !is.na(race) ~ "Total",
+    has_race ~ "Total",
     !is.na(second) ~ second,
     TRUE ~ "Total"
   )
@@ -1474,7 +1505,7 @@ parse_family_income_median_data <- function(data, config) {
 }
 
 parse_family_income_children_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "families"
   data$unit <- "count"
@@ -1493,7 +1524,7 @@ parse_family_income_children_data <- function(data, config) {
 }
 
 parse_nonfamily_income_brackets_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "nonfamily_households"
   data$unit <- "count"
@@ -1508,16 +1539,17 @@ parse_nonfamily_income_brackets_data <- function(data, config) {
 }
 
 parse_nonfamily_income_median_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
-  race <- parse_income_race_suffix(data$table[[1]])
+  tokens <- strip_total_token(acs_label_tokens(data$label), strip_median = TRUE)
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
   second <- token_at(tokens, 1L)
 
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " nonfamily households") else config$universe
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " nonfamily households"), config$universe)
   data$measure <- "median_income"
   data$unit <- "dollars"
   data$householder_characteristic <- dplyr::case_when(
-    !is.na(race) ~ "Total",
+    has_race ~ "Total",
     !is.na(second) ~ second,
     TRUE ~ "Total"
   )
@@ -1531,7 +1563,7 @@ parse_nonfamily_income_median_data <- function(data, config) {
 # ------------------------------------------------------------------------------
 
 parse_income_types_counts_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   second <- token_at(tokens, 1L)
 
   type_map <- c(
@@ -1545,8 +1577,8 @@ parse_income_types_counts_data <- function(data, config) {
   data$universe <- config$universe
   data$income_type <- unname(type_map[data$table])
   data$receipt_status <- dplyr::case_when(
-    stringr::str_detect(second, "(?i)With") ~ "With income type",
-    stringr::str_detect(second, "(?i)No") ~ "Without income type",
+    !is.na(second) & stringr::str_detect(second, "(?i)^With") ~ "With income type",
+    !is.na(second) & stringr::str_detect(second, "(?i)^No") ~ "Without income type",
     TRUE ~ "Total"
   )
   data$measure <- "households"
@@ -1590,7 +1622,7 @@ parse_income_inequality_gini_data <- function(data, config) {
 }
 
 parse_income_quintiles_limits_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "quintile_upper_limit"
   data$unit <- "dollars"
@@ -1601,7 +1633,7 @@ parse_income_quintiles_limits_data <- function(data, config) {
 }
 
 parse_income_quintiles_means_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "mean_quintile_income"
   data$unit <- "dollars"
@@ -1612,7 +1644,7 @@ parse_income_quintiles_means_data <- function(data, config) {
 }
 
 parse_income_quintiles_shares_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "share_of_aggregate_income"
   data$unit <- "percent"
@@ -1623,9 +1655,10 @@ parse_income_quintiles_shares_data <- function(data, config) {
 }
 
 parse_per_capita_income_data <- function(data, config) {
-  race <- parse_income_race_suffix(data$table[[1]])
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " population") else config$universe
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " population"), config$universe)
   data$measure <- "per_capita_income"
   data$unit <- "dollars"
   data$value_source <- "published"
@@ -1633,9 +1666,10 @@ parse_per_capita_income_data <- function(data, config) {
 }
 
 parse_aggregate_income_data <- function(data, config) {
-  race <- parse_income_race_suffix(data$table[[1]])
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " population") else config$universe
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " population"), config$universe)
   data$measure <- "aggregate_income"
   data$unit <- "dollars"
   data$value_source <- "published"
@@ -1647,9 +1681,9 @@ parse_aggregate_income_data <- function(data, config) {
 # ------------------------------------------------------------------------------
 
 parse_individual_earnings_brackets_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
-  
+
   data$universe <- config$universe
   data$measure <- "population_with_earnings"
   data$unit <- "count"
@@ -1669,7 +1703,7 @@ parse_individual_earnings_brackets_data <- function(data, config) {
 }
 
 parse_individual_earnings_median_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
   data$universe <- config$universe
   data$measure <- "median_earnings"
@@ -1684,7 +1718,7 @@ parse_individual_earnings_median_data <- function(data, config) {
 }
 
 parse_individual_earnings_aggregate_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
   second <- token_at(tokens, 2L)
   data$universe <- config$universe
@@ -1701,13 +1735,14 @@ parse_individual_earnings_aggregate_data <- function(data, config) {
 }
 
 parse_individual_earnings_work_exp_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
-  race <- parse_income_race_suffix(data$table[[1]])
+  tokens <- strip_total_token(acs_label_tokens(data$label))
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
   first <- token_at(tokens, 1L)
   second <- token_at(tokens, 2L)
 
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " population with earnings") else config$universe
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " population with earnings"), config$universe)
   data$measure <- "population_with_earnings"
   data$unit <- "count"
   data$sex <- dplyr::case_when(
@@ -1731,13 +1766,14 @@ parse_individual_earnings_work_exp_data <- function(data, config) {
 }
 
 parse_individual_earnings_median_work_exp_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
-  race <- parse_income_race_suffix(data$table[[1]])
+  tokens <- strip_total_token(acs_label_tokens(data$label))
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
   first <- token_at(tokens, 1L)
   second <- token_at(tokens, 2L)
 
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " population with earnings") else config$universe
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " population with earnings"), config$universe)
   data$measure <- "median_earnings"
   data$unit <- "dollars"
   data$sex <- dplyr::case_when(
@@ -1755,7 +1791,7 @@ parse_individual_earnings_median_work_exp_data <- function(data, config) {
 }
 
 parse_individual_income_brackets_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
   second <- token_at(tokens, 2L)
 
@@ -1779,7 +1815,7 @@ parse_individual_income_brackets_data <- function(data, config) {
 }
 
 parse_individual_income_median_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
   second <- token_at(tokens, 2L)
 
@@ -1801,7 +1837,7 @@ parse_individual_income_median_data <- function(data, config) {
 # ------------------------------------------------------------------------------
 
 parse_school_enrollment_level_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "population"
   data$unit <- "count"
@@ -1816,11 +1852,12 @@ parse_school_enrollment_level_data <- function(data, config) {
 }
 
 parse_school_enrollment_detailed_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
-  race <- parse_income_race_suffix(data$table[[1]])
+  tokens <- strip_total_token(acs_label_tokens(data$label))
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
 
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " population 3 years and over") else config$universe
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " population 3 years and over"), config$universe)
   data$measure <- "population"
   data$unit <- "count"
   data$enrollment_level <- deepest_token(tokens)
@@ -1834,7 +1871,7 @@ parse_school_enrollment_detailed_data <- function(data, config) {
 }
 
 parse_school_enrollment_type_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
   second <- token_at(tokens, 2L)
   third <- token_at(tokens, 3L)
@@ -1866,7 +1903,7 @@ parse_school_enrollment_type_data <- function(data, config) {
 }
 
 parse_school_enrollment_age_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
   second <- token_at(tokens, 2L)
   third <- token_at(tokens, 3L)
@@ -1898,7 +1935,7 @@ parse_school_enrollment_age_data <- function(data, config) {
 }
 
 parse_college_enrollment_age_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
   second <- token_at(tokens, 2L)
   third <- token_at(tokens, 3L)
@@ -1930,7 +1967,7 @@ parse_college_enrollment_age_data <- function(data, config) {
 }
 
 parse_youth_enrollment_employment_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
@@ -1952,15 +1989,15 @@ parse_youth_enrollment_employment_data <- function(data, config) {
 }
 
 parse_school_enrollment_poverty_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
   data$measure <- "population"
   data$unit <- "count"
   data$poverty_status <- dplyr::case_when(
-    stringr::str_detect(first, "(?i)Income in the past 12 months below") ~ "Below poverty level",
-    stringr::str_detect(first, "(?i)Income in the past 12 months at or above") ~ "At or above poverty level",
+    !is.na(first) & stringr::str_detect(first, "(?i)Income in the past 12 months below") ~ "Below poverty level",
+    !is.na(first) & stringr::str_detect(first, "(?i)Income in the past 12 months at or above") ~ "At or above poverty level",
     TRUE ~ "Total"
   )
   data$enrollment_level <- deepest_token(tokens, start = 2L)
@@ -1974,7 +2011,7 @@ parse_school_enrollment_poverty_data <- function(data, config) {
 }
 
 parse_educational_attainment_age_sex_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
   second <- token_at(tokens, 2L)
 
@@ -2002,12 +2039,13 @@ parse_educational_attainment_age_sex_data <- function(data, config) {
 }
 
 parse_educational_attainment_sex_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
-  race <- parse_income_race_suffix(data$table[[1]])
+  tokens <- strip_total_token(acs_label_tokens(data$label))
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
   first <- token_at(tokens, 1L)
 
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " population 25 years and over") else config$universe
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " population 25 years and over"), config$universe)
   data$measure <- "population"
   data$unit <- "count"
   data$sex <- dplyr::case_when(
@@ -2026,7 +2064,7 @@ parse_educational_attainment_sex_data <- function(data, config) {
 }
 
 parse_educational_attainment_detailed_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
 
   data$universe <- config$universe
   data$measure <- "population"
@@ -2042,7 +2080,7 @@ parse_educational_attainment_detailed_data <- function(data, config) {
 }
 
 parse_field_of_degree_broad_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
   second <- token_at(tokens, 2L)
 
@@ -2070,14 +2108,16 @@ parse_field_of_degree_broad_data <- function(data, config) {
 }
 
 parse_field_of_degree_detailed_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
-  race <- parse_income_race_suffix(data$table[[1]])
+  tokens <- strip_total_token(acs_label_tokens(data$label))
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
+  first <- token_at(tokens, 1L)
 
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " population with Bachelor degree or higher") else config$universe
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " population with Bachelor degree or higher"), config$universe)
   data$measure <- "bachelor_degree_holders"
   data$unit <- "count"
-  data$field_of_degree_major <- token_at(tokens, 1L)
+  data$field_of_degree_major <- dplyr::if_else(!is.na(first), first, "Total")
   data$field_of_degree <- deepest_token(tokens)
   data$field_of_degree[is.na(data$field_of_degree)] <- "Total"
   data$value_source <- "published"
@@ -2089,7 +2129,7 @@ parse_field_of_degree_detailed_data <- function(data, config) {
 }
 
 parse_field_of_degree_earnings_sex_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
   second <- token_at(tokens, 2L)
 
@@ -2111,9 +2151,8 @@ parse_field_of_degree_earnings_sex_data <- function(data, config) {
 }
 
 parse_field_of_degree_earnings_age_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
-  second <- token_at(tokens, 2L)
 
   data$universe <- config$universe
   data$measure <- "median_earnings"
@@ -2133,7 +2172,7 @@ parse_field_of_degree_earnings_age_data <- function(data, config) {
 # ------------------------------------------------------------------------------
 
 parse_travel_time_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "workers"
   data$unit <- "count"
@@ -2148,7 +2187,7 @@ parse_travel_time_data <- function(data, config) {
 }
 
 parse_departure_time_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "workers"
   data$unit <- "count"
@@ -2163,7 +2202,7 @@ parse_departure_time_data <- function(data, config) {
 }
 
 parse_arrival_time_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "workers"
   data$unit <- "count"
@@ -2178,7 +2217,7 @@ parse_arrival_time_data <- function(data, config) {
 }
 
 parse_departure_time_sex_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
@@ -2200,7 +2239,7 @@ parse_departure_time_sex_data <- function(data, config) {
 }
 
 parse_travel_time_sex_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
@@ -2222,7 +2261,7 @@ parse_travel_time_sex_data <- function(data, config) {
 }
 
 parse_travel_time_mode_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
@@ -2240,7 +2279,7 @@ parse_travel_time_mode_data <- function(data, config) {
 }
 
 parse_departure_time_mode_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
@@ -2258,7 +2297,7 @@ parse_departure_time_mode_data <- function(data, config) {
 }
 
 parse_arrival_time_mode_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
@@ -2276,7 +2315,7 @@ parse_arrival_time_mode_data <- function(data, config) {
 }
 
 parse_aggregate_travel_time_mode_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "aggregate_travel_time"
   data$unit <- "minutes"
@@ -2287,7 +2326,7 @@ parse_aggregate_travel_time_mode_data <- function(data, config) {
 }
 
 parse_aggregate_travel_time_sex_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
   data$universe <- config$universe
   data$measure <- "aggregate_travel_time"
@@ -2302,7 +2341,7 @@ parse_aggregate_travel_time_sex_data <- function(data, config) {
 }
 
 parse_aggregate_travel_time_place_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "aggregate_travel_time"
   data$unit <- "minutes"
@@ -2313,7 +2352,7 @@ parse_aggregate_travel_time_place_data <- function(data, config) {
 }
 
 parse_aggregate_travel_time_travel_time_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "aggregate_travel_time"
   data$unit <- "minutes"
@@ -2324,7 +2363,7 @@ parse_aggregate_travel_time_travel_time_data <- function(data, config) {
 }
 
 parse_place_of_work_sex_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
@@ -2346,7 +2385,7 @@ parse_place_of_work_sex_data <- function(data, config) {
 }
 
 parse_place_of_work_msa_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "workers"
   data$unit <- "count"
@@ -2369,7 +2408,7 @@ parse_workplace_worker_pop_data <- function(data, config) {
 }
 
 parse_commuting_cross_age_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
@@ -2387,7 +2426,7 @@ parse_commuting_cross_age_data <- function(data, config) {
 }
 
 parse_commuting_median_age_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "median_age"
   data$unit <- "years"
@@ -2398,11 +2437,12 @@ parse_commuting_median_age_data <- function(data, config) {
 }
 
 parse_commuting_race_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
-  race <- parse_income_race_suffix(data$table[[1]])
+  tokens <- strip_total_token(acs_label_tokens(data$label))
+  race <- parse_income_race_suffix(data$table)
+  has_race <- !is.na(race)
 
-  data$race_ethnicity <- if (!is.na(race)) race else NA_character_
-  data$universe <- if (!is.na(race)) paste0(race, " workers 16 years and over") else config$universe
+  data$race_ethnicity <- dplyr::if_else(has_race, race, NA_character_)
+  data$universe <- dplyr::if_else(has_race, paste0(race, " workers 16 years and over"), config$universe)
   data$measure <- "workers"
   data$unit <- "count"
   data$transportation_mode <- deepest_token(tokens)
@@ -2416,7 +2456,7 @@ parse_commuting_race_data <- function(data, config) {
 }
 
 parse_commuting_cross_earnings_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
@@ -2434,7 +2474,7 @@ parse_commuting_cross_earnings_data <- function(data, config) {
 }
 
 parse_commuting_median_earnings_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   data$universe <- config$universe
   data$measure <- "median_earnings"
   data$unit <- "dollars"
@@ -2445,7 +2485,7 @@ parse_commuting_median_earnings_data <- function(data, config) {
 }
 
 parse_commuting_cross_poverty_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
@@ -2463,7 +2503,7 @@ parse_commuting_cross_poverty_data <- function(data, config) {
 }
 
 parse_commuting_cross_occupation_data <- function(data, config) {
-  tokens <- acs_label_tokens(data$label)
+  tokens <- strip_total_token(acs_label_tokens(data$label))
   first <- token_at(tokens, 1L)
 
   data$universe <- config$universe
@@ -2480,4 +2520,29 @@ parse_commuting_cross_occupation_data <- function(data, config) {
   finalize_acs_data(data, c("transportation_mode", "occupation_group"))
 }
 
+parse_migration_age_data <- function(data, config) {
+  tokens <- strip_total_token(acs_label_tokens(data$label))
+  first <- token_at(tokens, 1L)
+  second <- token_at(tokens, 2L)
+  is_status_first <- !is.na(first) & stringr::str_detect(first, "^(Same house|Moved|Abroad)")
 
+  data$universe <- config$universe
+  data$measure <- "population"
+  data$unit <- "count"
+  data$age_group <- dplyr::case_when(
+    is_status_first & !is.na(second) ~ second,
+    !is_status_first & !is.na(first) ~ first,
+    TRUE ~ "Total"
+  )
+  data$migration_status <- dplyr::case_when(
+    is_status_first ~ first,
+    !is_status_first & !is.na(second) ~ second,
+    TRUE ~ "Total"
+  )
+  data$value_source <- "published"
+  data$denominator_variable <- NA_character_
+
+  denominator <- paste0(data$table, "_001")
+  data <- add_share_rows(data, rep(config$shares, nrow(data)), denominator)
+  finalize_acs_data(data, c("age_group", "migration_status"))
+}

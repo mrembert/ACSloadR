@@ -21,6 +21,8 @@
 get_acs_age <- function(year, survey = c("acs5", "acs1"), geography, ...,
                         cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
   total_raw <- load_acs_lmi_table(
     registry$age_total_population, year, survey, geography, cache_table, ...
@@ -54,6 +56,10 @@ get_acs_age <- function(year, survey = c("acs5", "acs1"), geography, ...,
 #'   and `output` cannot be supplied here.
 #' @param cache_table Logical; cache Census metadata and downloaded tables.
 #'
+#' @details Missing or unavailable ACS tables for a given vintage emit a warning
+#'   and return a 0-row component tibble, while invalid arguments or missing
+#'   Census API credentials error immediately.
+#'
 #' @return An `acs_lmi_bundle` containing an `employment` tibble.
 #' @export
 #'
@@ -78,12 +84,12 @@ get_acs_employment <- function(year, survey = c("acs5", "acs1"), geography, ...,
 #' Downloads detailed B- and C-series employment tables, including table B23025
 #' (overall counts and labor force shares), age and sex breakdowns (B23001),
 #' race and ethnicity companion tables (B23002A-I / C23002A-I), educational
-#' attainment by employment status (B23006), and poverty by disability by
-#' employment status (B23024).
+#' attainment by employment status (B23006), poverty by disability by
+#' employment status (B23024), and senior employment status (C23004).
 #'
 #' @inheritParams get_acs_employment
 #' @return An `acs_lmi_bundle` with `status`, `age_sex`, `race_ethnicity`,
-#'   `education`, and `poverty_disability` tibbles.
+#'   `education`, `poverty_disability`, and `seniors` tibbles.
 #' @export
 #'
 #' @examples
@@ -95,11 +101,14 @@ get_acs_employment <- function(year, survey = c("acs5", "acs1"), geography, ...,
 #'   emp_detail$race_ethnicity
 #'   emp_detail$education
 #'   emp_detail$poverty_disability
+#'   emp_detail$seniors
 #' }
 #' }
 get_acs_employment_detail <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                       cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
   age_sex_key <- paste0("employment_detail_age_sex_", survey)
   race_key <- paste0("employment_detail_race_", survey)
@@ -119,6 +128,9 @@ get_acs_employment_detail <- function(year, survey = c("acs5", "acs1"), geograph
   poverty_raw <- load_acs_lmi_table(
     registry$employment_detail_poverty_disability, year, survey, geography, cache_table, ...
   )
+  seniors_raw <- load_acs_lmi_table(
+    registry$employment_detail_seniors, year, survey, geography, cache_table, ...
+  )
 
   components <- list(
     status = parse_acs_topic(
@@ -135,6 +147,9 @@ get_acs_employment_detail <- function(year, survey = c("acs5", "acs1"), geograph
     ),
     poverty_disability = parse_acs_topic(
       poverty_raw, registry$employment_detail_poverty_disability$parser, registry$employment_detail_poverty_disability
+    ),
+    seniors = parse_acs_topic(
+      seniors_raw, registry$employment_detail_seniors$parser, registry$employment_detail_seniors
     )
   )
   new_acs_lmi_bundle(components, "Detailed employment status", year, survey)
@@ -163,6 +178,8 @@ get_acs_employment_detail <- function(year, survey = c("acs5", "acs1"), geograph
 get_acs_work_experience <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                     cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
   hw_key <- paste0("work_experience_hours_weeks_", survey)
 
@@ -215,6 +232,8 @@ get_acs_work_experience <- function(year, survey = c("acs5", "acs1"), geography,
 get_acs_family_employment <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                       cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
   children_key <- paste0("family_employment_children_", survey)
   types_key <- paste0("family_employment_types_", survey)
@@ -274,6 +293,8 @@ get_acs_family_employment <- function(year, survey = c("acs5", "acs1"), geograph
 get_acs_occupation <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
   race_config <- registry[[paste0("occupation_race_", survey)]]
 
@@ -319,6 +340,8 @@ get_acs_occupation <- function(year, survey = c("acs5", "acs1"), geography, ...,
 get_acs_occupation_detailed <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                         cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   occ_key <- paste0("occupation_detailed_total_", survey)
@@ -378,6 +401,8 @@ get_acs_occupation_detailed <- function(year, survey = c("acs5", "acs1"), geogra
 get_acs_industry <- function(year, survey = c("acs5", "acs1"), geography, ...,
                              cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   ind_key <- paste0("industry_", survey)
@@ -446,6 +471,8 @@ get_acs_industry <- function(year, survey = c("acs5", "acs1"), geography, ...,
 get_acs_class_of_worker <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                     cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   cow_key <- paste0("class_of_worker_", survey)
@@ -507,6 +534,8 @@ get_acs_class_of_worker <- function(year, survey = c("acs5", "acs1"), geography,
 get_acs_national_detailed <- function(year, survey = c("acs5", "acs1"), geography = "us", ...,
                                       cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   if (!identical(geography, "us")) {
     stop("Tables B24114-B24136 are only published at the US national level (`geography = 'us'`).", call. = FALSE)
   }
@@ -594,6 +623,8 @@ get_acs_commuting <- function(year, survey = c("acs5", "acs1"), geography, ...,
 get_acs_household_income <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                      cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   brackets_key <- paste0("household_income_brackets_", survey)
@@ -639,6 +670,8 @@ get_acs_household_income <- function(year, survey = c("acs5", "acs1"), geography
 get_acs_family_income <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                   cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   fam_b_key <- paste0("family_income_brackets_", survey)
@@ -689,6 +722,8 @@ get_acs_family_income <- function(year, survey = c("acs5", "acs1"), geography, .
 get_acs_income_types <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                  cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   c_raw <- load_acs_lmi_table(registry$income_types_counts, year, survey, geography, cache_table, ...)
@@ -724,6 +759,8 @@ get_acs_income_types <- function(year, survey = c("acs5", "acs1"), geography, ..
 get_acs_income_inequality <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                       cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   g_raw <- load_acs_lmi_table(registry$income_inequality_gini, year, survey, geography, cache_table, ...)
@@ -771,6 +808,8 @@ get_acs_income_inequality <- function(year, survey = c("acs5", "acs1"), geograph
 get_acs_individual_income <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                       cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   we_key <- paste0("individual_earnings_work_exp_", survey)
@@ -825,6 +864,8 @@ get_acs_individual_income <- function(year, survey = c("acs5", "acs1"), geograph
 get_acs_school_enrollment <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                       cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   det_key <- paste0("school_enrollment_detailed_", survey)
@@ -877,6 +918,8 @@ get_acs_school_enrollment <- function(year, survey = c("acs5", "acs1"), geograph
 get_acs_educational_attainment <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                            cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   sex_key <- paste0("educational_attainment_sex_", survey)
@@ -919,6 +962,8 @@ get_acs_educational_attainment <- function(year, survey = c("acs5", "acs1"), geo
 get_acs_field_of_degree <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                     cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   det_key <- paste0("field_of_degree_detailed_", survey)
@@ -961,6 +1006,8 @@ get_acs_field_of_degree <- function(year, survey = c("acs5", "acs1"), geography,
 get_acs_commuting_travel_time <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                            cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   ttm_res_key <- paste0("travel_time_mode_residence_", survey)
@@ -1029,6 +1076,8 @@ get_acs_commuting_travel_time <- function(year, survey = c("acs5", "acs1"), geog
 get_acs_place_of_work <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                   cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   msa_key <- paste0("place_of_work_msa_", survey)
@@ -1076,6 +1125,8 @@ get_acs_place_of_work <- function(year, survey = c("acs5", "acs1"), geography, .
 get_acs_commuting_characteristics <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                               cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   age_res_key <- paste0("commuting_age_residence_", survey)
@@ -1162,6 +1213,8 @@ get_acs_commuting_characteristics <- function(year, survey = c("acs5", "acs1"), 
 get_acs_migration_current <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                        cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   age_key <- paste0("migration_current_age_", survey)
@@ -1229,6 +1282,8 @@ get_acs_migration_current <- function(year, survey = c("acs5", "acs1"), geograph
 get_acs_migration_prior <- function(year, survey = c("acs5", "acs1"), geography, ...,
                                      cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   registry <- acs_table_registry()
 
   age_key <- paste0("migration_prior_age_", survey)
@@ -1287,6 +1342,8 @@ get_acs_migration_prior <- function(year, survey = c("acs5", "acs1"), geography,
 get_acs_poverty <- function(year, survey = c("acs5", "acs1"), geography, ...,
                             cache_table = TRUE) {
   survey <- match.arg(survey)
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   subtopics <- acs_poverty_subtopic_keys()
   registry <- acs_table_registry()
   registry_keys <- unique(unlist(subtopics))
@@ -1319,6 +1376,8 @@ get_acs_poverty <- function(year, survey = c("acs5", "acs1"), geography, ...,
 
 run_poverty_subtopic <- function(subtopic, topic, year, survey, geography,
                                  cache_table, ...) {
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
+  validate_getter_dots(rlang::list2(...))
   keys <- acs_poverty_subtopic_keys()[[subtopic]]
   if (is.null(keys)) {
     stop("Unknown poverty subtopic: ", subtopic, call. = FALSE)

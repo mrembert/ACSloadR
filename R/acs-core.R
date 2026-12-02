@@ -1,3 +1,70 @@
+.acsloadr_env <- new.env(parent = emptyenv())
+.acsloadr_env$variables_cache <- new.env(parent = emptyenv())
+
+clear_acs_variable_cache <- function() {
+  rm(list = ls(.acsloadr_env$variables_cache), envir = .acsloadr_env$variables_cache)
+  invisible(TRUE)
+}
+
+load_acs_variables_cached <- function(year, dataset, cache_table = TRUE) {
+  cache_key <- paste(as.integer(year), dataset, sep = "::")
+  if (isTRUE(cache_table) &&
+      exists(cache_key, envir = .acsloadr_env$variables_cache, inherits = FALSE)) {
+    return(get(cache_key, envir = .acsloadr_env$variables_cache, inherits = FALSE))
+  }
+
+  metadata <- tidycensus::load_variables(
+    year = year,
+    dataset = dataset,
+    cache = cache_table
+  )
+
+  if (isTRUE(cache_table) && !is.null(metadata) && nrow(metadata) > 0) {
+    assign(cache_key, metadata, envir = .acsloadr_env$variables_cache)
+  }
+  metadata
+}
+
+validate_acs_args <- function(year, survey, geography, warn_2020 = TRUE) {
+  if (missing(year) || is.null(year) || length(year) != 1L ||
+      !is.numeric(year) || !is.finite(year) || year < 2005 || year %% 1 != 0) {
+    stop("`year` must be a single whole number >= 2005.", call. = FALSE)
+  }
+  if (missing(geography) || !is.character(geography) ||
+      length(geography) != 1L || is.na(geography) || !nzchar(trimws(geography))) {
+    stop("`geography` must be a single non-empty character string.", call. = FALSE)
+  }
+  if (isTRUE(warn_2020) && identical(as.integer(year), 2020L) && identical(survey, "acs1")) {
+    warning(
+      "Standard 2020 1-year ACS tables were not released by the U.S. Census Bureau; ",
+      "consider `survey = \"acs5\"` or another year.",
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
+}
+
+is_fatal_census_error <- function(msg) {
+  grepl(
+    paste(
+      c(
+        "Census API key",
+        "census_api_key",
+        "Invalid Key",
+        "401",
+        "Unauthorized",
+        "must specify",
+        "is not a valid",
+        "Invalid state",
+        "Invalid county"
+      ),
+      collapse = "|"
+    ),
+    msg,
+    ignore.case = TRUE
+  )
+}
+
 validate_getter_dots <- function(dots) {
   reserved <- intersect(
     names(dots),
@@ -12,15 +79,22 @@ validate_getter_dots <- function(dots) {
   }
 }
 
-load_acs_lmi_table <- function(config, year, survey, geography, cache_table, ...) {
+load_acs_lmi_table <- function(config, year, survey, geography, cache_table = TRUE, ...) {
+  validate_acs_args(year, survey, geography, warn_2020 = FALSE)
+  dots <- rlang::list2(...)
+  validate_getter_dots(dots)
+
   dataset <- acs_dataset(survey, config$dataset_type)
   metadata <- tryCatch(
-    tidycensus::load_variables(
+    load_acs_variables_cached(
       year = year,
       dataset = dataset,
-      cache = cache_table
+      cache_table = cache_table
     ),
     error = function(e) {
+      if (is_fatal_census_error(e$message)) {
+        stop(e$message, call. = FALSE)
+      }
       warning(
         "Failed to load ACS variables metadata for ", year, " ", dataset, ": ", e$message,
         call. = FALSE
@@ -61,8 +135,6 @@ load_acs_lmi_table <- function(config, year, survey, geography, cache_table, ...
     return(empty_res)
   }
 
-  dots <- rlang::list2(...)
-  validate_getter_dots(dots)
   args <- c(
     list(
       geography = geography,
@@ -79,6 +151,9 @@ load_acs_lmi_table <- function(config, year, survey, geography, cache_table, ...
   downloaded <- tryCatch(
     do.call(tidycensus::get_acs, args),
     error = function(e) {
+      if (is_fatal_census_error(e$message)) {
+        stop(e$message, call. = FALSE)
+      }
       warning(
         "Failed to download ACS data for ", year, " ", dataset, " (",
         paste(found_tables, collapse = ", "), "): ", e$message,
@@ -170,6 +245,7 @@ finalize_acs_data <- function(data, dimensions = character()) {
 
 run_topic_getter <- function(registry_name, topic, component_name, year, survey,
                              geography, cache_table, ...) {
+  validate_acs_args(year, survey, geography, warn_2020 = TRUE)
   config <- acs_table_registry()[[registry_name]]
   raw <- load_acs_lmi_table(
     config = config,

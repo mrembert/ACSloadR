@@ -15,22 +15,22 @@ get_acs_industry(
 \arguments{
 \item{year}{Numeric ACS vintage.}
 
-\item{survey}{Either `"acs5"` or `"acs1"`.}
+\item{survey}{Either \code{"acs5"} or \code{"acs1"}.}
 
-\item{geography}{A geography accepted by [tidycensus::get_acs()].}
+\item{geography}{A geography accepted by \code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}.}
 
 \item{...}{Additional geography and geometry arguments forwarded to
-[tidycensus::get_acs()]. Managed arguments such as `variables`, `table`,
-and `output` cannot be supplied here.}
+\code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}. Managed arguments such as \code{variables}, \code{table},
+and \code{output} cannot be supplied here.}
 
 \item{cache_table}{Logical; cache Census metadata and downloaded tables.}
 }
 \value{
-An `acs_lmi_bundle` with `industry`, `industry_collapsed`, `industry_full_time`,
-  `industry_full_time_collapsed`, `earnings`, `earnings_collapsed`,
-  `earnings_full_time`, `earnings_full_time_collapsed`, `industry_by_occupation`,
-  `industry_by_occupation_collapsed`, `industry_by_class`, and
-  `industry_by_class_collapsed` tibbles.
+An \code{acs_lmi_bundle} with \code{industry}, \code{industry_collapsed}, \code{industry_full_time},
+\code{industry_full_time_collapsed}, \code{earnings}, \code{earnings_collapsed},
+\code{earnings_full_time}, \code{earnings_full_time_collapsed}, \code{industry_by_occupation},
+\code{industry_by_occupation_collapsed}, \code{industry_by_class}, and
+\code{industry_by_class_collapsed} tibbles.
 }
 \description{
 Downloads and parses ACS detailed industry tables (B24030-B24070) and collapsed

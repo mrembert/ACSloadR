@@ -16,7 +16,7 @@ new_acs_lmi_bundle(components, topic, year, survey)
 \item{survey}{ACS survey dataset.}
 }
 \value{
-An object of class `acs_lmi_bundle`.
+An object of class \code{acs_lmi_bundle}.
 }
 \description{
 Topic helpers return a named bundle of analysis-ready tibbles. Components

@@ -12,7 +12,12 @@ acs_wizard(
   geography = "state",
   state = NULL,
   output_dir = NULL,
-  filename = NULL
+  filename = NULL,
+  county = NULL,
+  var_name = NULL,
+  overwrite = !interactive(),
+  open = interactive() && is.null(output_dir) && is.null(filename),
+  copy_to_clipboard = interactive() && is.null(output_dir) && is.null(filename)
 )
 
 create_acs_script(
@@ -22,15 +27,20 @@ create_acs_script(
   geography = "state",
   state = NULL,
   output_dir = NULL,
-  filename = NULL
+  filename = NULL,
+  county = NULL,
+  var_name = NULL,
+  overwrite = !interactive(),
+  open = interactive() && is.null(output_dir) && is.null(filename),
+  copy_to_clipboard = interactive() && is.null(output_dir) && is.null(filename)
 )
 }
 \arguments{
-\item{topic}{Optional topic identifier (e.g. `"age"`, `"employment_detail"`) to bypass topic selection.}
+\item{topic}{Optional topic identifier (e.g. \code{"age"}, \code{"employment_detail"}) to bypass topic selection.}
 
 \item{year}{Optional default vintage year.}
 
-\item{survey}{Optional survey vintage (`"acs5"` or `"acs1"`).}
+\item{survey}{Optional survey vintage (\code{"acs5"} or \code{"acs1"}).}
 
 \item{geography}{Optional geography level.}
 
@@ -39,6 +49,16 @@ create_acs_script(
 \item{output_dir}{Optional destination folder for non-interactive / direct script generation.}
 
 \item{filename}{Optional destination file name.}
+
+\item{county}{Optional county name or FIPS code.}
+
+\item{var_name}{Optional variable name for the returned bundle object in the generated script.}
+
+\item{overwrite}{Logical; whether to overwrite an existing destination file. Defaults to \code{!interactive()}.}
+
+\item{open}{Logical; whether to open the generated script in an editor when interactive.}
+
+\item{copy_to_clipboard}{Logical; whether to copy the generated script to the system clipboard when interactive.}
 }
 \value{
 Invisibly returns the file path of the generated script.
